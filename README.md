@@ -19,6 +19,7 @@ Captures daily life data and provides AI insights through REST API endpoints. Da
 ✅ Mood ribbon: the last four weeks at a glance, coloured from low to high mood  
 ✅ **AI reflection powered by Claude**, with a built-in fallback when no API key is set  
 ✅ **Ask about your check-ins**: a Claude agent that answers questions like "does sleep affect my mood?" by querying your own data with read-only tools  
+✅ **MCP server**: connect Claude Code (or any MCP client) to your journal with a revocable, read-only access token  
 ✅ Signup and login with JWT access and refresh tokens (auto-refresh in the browser)  
 ✅ Every entry is private to the logged-in user  
 ✅ Passwords hashed with bcrypt  
@@ -41,6 +42,10 @@ All `/api/entries`, `/api/insights` and `/api/ask` routes need `Authorization: B
 | DELETE | `/api/entries/{date}` | Delete the check-in for a date (`YYYY-MM-DD`) |
 | POST | `/api/insights` | AI reflection on your last 14 check-ins |
 | POST | `/api/ask` | Ask a question about your check-ins; Claude answers using read-only tools |
+| GET | `/api/mcp/tokens` | Your MCP access tokens (name, last 4 characters, last used) |
+| POST | `/api/mcp/tokens` | Create an MCP access token (`{"name": "Work laptop"}`); the token is returned once |
+| DELETE | `/api/mcp/tokens/{id}` | Revoke an MCP access token |
+| POST | `/mcp` | MCP server (Streamable HTTP); needs `Authorization: Bearer lc_...` |
 
 Example check-in:
 ```json
@@ -62,6 +67,20 @@ The reply has `answer`, `steps` (the tools Claude used) and `source` (`claude` o
 3. Claude calls tools, the server runs them on your data and sends results back, up to 6 rounds, then Claude writes a short answer.
 
 The tools are bound to your account on the server, so Claude can't see anyone else's data or change anything. Without `ANTHROPIC_API_KEY`, or if Claude fails, a built-in answer covers common questions about sleep, exercise and averages.
+
+## Connect Claude with MCP
+
+Life Companion is also an [MCP](https://modelcontextprotocol.io) server, so Claude can read your journal from outside the app.
+
+1. In the app, scroll to **Connect Claude**, name a token and click **Create token**. Copy it: it's shown once.
+2. In Claude Code, run:
+   ```bash
+   claude mcp add --transport http life-companion https://life-companion-api.vercel.app/mcp \
+     --header "Authorization: Bearer lc_YOUR_TOKEN"
+   ```
+3. Ask Claude things like "use life-companion to tell me how my sleep affected my mood this month".
+
+The server exposes the same five read-only tools as the Ask agent. A token only sees its owner's check-ins, only a SHA-256 hash of it is stored, and you can revoke it in the app at any time (up to 5 per account). The server runs in stateless JSON mode so it works on serverless hosting.
 
 Full interactive docs: https://life-companion-api.vercel.app/docs
 
@@ -88,6 +107,8 @@ The tests use an in-memory MongoDB, so they need no database or API key.
 **Database:** MongoDB Atlas
 
 **Hosting:** Vercel (frontend and backend as separate projects)
+
+**MCP:** official `mcp` Python SDK (v2), Streamable HTTP transport
 
 **Testing:** pytest, mongomock-motor
 
@@ -137,7 +158,7 @@ React (Vercel) ──HTTPS + Bearer token──▶ FastAPI (Vercel Functions)
 **Phase 6: Agentic AI** (in progress)
 - Ask agent: Claude answers questions using read-only tools over your check-ins ✅
 - Follow-up questions keep the conversation context ✅
-- MCP tool integration (coming)
+- MCP server so Claude Code and other MCP clients can read your journal ✅
 
 **Phase 7: More testing** (Coming)
 - Unit tests with Pytest
@@ -200,13 +221,14 @@ backend/
 │   ├── database.py   (MongoDB queries, scoped per user)
 │   ├── insights.py   (Claude reflections + built-in fallback)
 │   ├── agent.py      (Ask agent: Claude tool loop over your check-ins)
+│   ├── mcp_server.py (MCP server at /mcp + token auth)
 │   └── models.py     (request validation)
-└── tests/            (test_api.py, test_agent.py)
+└── tests/            (test_api.py, test_agent.py, test_mcp.py)
 frontend/src/
 ├── api.js            (fetch wrapper, token refresh)
 ├── mood.js           (mood colours and date helpers)
 ├── App.jsx
-└── components/       (AuthScreen, Dashboard, CheckInForm, MoodRibbon, InsightPanel, AskPanel, History)
+└── components/       (AuthScreen, Dashboard, CheckInForm, MoodRibbon, InsightPanel, AskPanel, ConnectClaude, History)
 ```
 
 ## Author

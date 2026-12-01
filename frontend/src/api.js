@@ -1,7 +1,7 @@
 // Talks to the FastAPI backend. Stores tokens in localStorage and
 // refreshes the access token automatically when it expires.
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 const store = {
   get access() { return localStorage.getItem('access_token') },
@@ -94,5 +94,8 @@ export const api = {
   saveEntry: (entry) => authed('/api/entries', { method: 'POST', body: entry }),
   deleteEntry: (date) => authed(`/api/entries/${date}`, { method: 'DELETE' }),
   insight: () => authed('/api/insights', { method: 'POST' }),
+  mcpTokens: () => authed('/api/mcp/tokens'),
+  createMcpToken: (name) => authed('/api/mcp/tokens', { method: 'POST', body: { name } }),
+  revokeMcpToken: (id) => authed(`/api/mcp/tokens/${id}`, { method: 'DELETE' }),
   ask: (question, history = []) => authed('/api/ask', { method: 'POST', body: { question, history } }),
 }

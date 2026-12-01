@@ -64,3 +64,34 @@ async def list_entries(user_email: str, limit: int = 60) -> list[dict]:
 async def delete_entry(user_email: str, date: str) -> bool:
     result = await get_db().entries.delete_one({"user_email": user_email, "date": date})
     return result.deleted_count == 1
+
+
+# ---------- MCP access tokens (only a SHA-256 hash of each token is stored) ----------
+
+async def save_mcp_token(doc: dict) -> str:
+    result = await get_db().mcp_tokens.insert_one(doc)
+    return str(result.inserted_id)
+
+
+async def list_mcp_tokens(user_email: str) -> list[dict]:
+    cursor = get_db().mcp_tokens.find({"user_email": user_email}).sort("created_at", DESCENDING)
+    return await cursor.to_list(length=50)
+
+
+async def find_mcp_token(token_hash: str):
+    return await get_db().mcp_tokens.find_one({"token_hash": token_hash})
+
+
+async def touch_mcp_token(token_hash: str, when) -> None:
+    await get_db().mcp_tokens.update_one({"token_hash": token_hash}, {"$set": {"last_used_at": when}})
+
+
+async def delete_mcp_token(user_email: str, token_id: str) -> bool:
+    from bson import ObjectId
+    from bson.errors import InvalidId
+    try:
+        oid = ObjectId(token_id)
+    except InvalidId:
+        return False
+    result = await get_db().mcp_tokens.delete_one({"_id": oid, "user_email": user_email})
+    return result.deleted_count == 1

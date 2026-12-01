@@ -1,3 +1,6 @@
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,16 +14,30 @@ from app.auth import (
 )
 from app.database import (
     delete_entry,
+    delete_mcp_token,
     get_user_by_email,
     list_entries,
+    list_mcp_tokens,
+    save_mcp_token,
     save_user,
     upsert_entry,
 )
 from app.agent import answer_question
 from app.insights import compute_stats, generate_insight
-from app.models import AskRequest, EntryIn, RefreshRequest, User
+from app.mcp_server import MCPEndpoint, hash_token, mcp_lifespan, new_token
+from app.models import AskRequest, EntryIn, MCPTokenCreate, RefreshRequest, User
 
-app = FastAPI(title="Life Companion API", version="2.0")
+MAX_MCP_TOKENS = 5
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # The MCP transport handles requests inside the session manager's task group.
+    async with mcp_lifespan():
+        yield
+
+
+app = FastAPI(title="Life Companion API", version="2.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -117,3 +134,49 @@ async def ask(body: AskRequest, email: str = Depends(current_user)):
     """Ask a question about your own check-ins. Claude looks things up with read-only tools."""
     history = [t.model_dump() for t in body.history]
     return await answer_question(email, body.question.strip(), history)
+
+
+# ---------- MCP: personal access tokens and the /mcp endpoint ----------
+
+def _token_view(doc: dict) -> dict:
+    return {
+        "id": str(doc["_id"]),
+        "name": doc["name"],
+        "hint": doc["hint"],
+        "created_at": doc["created_at"],
+        "last_used_at": doc.get("last_used_at"),
+    }
+
+
+@app.get("/api/mcp/tokens")
+async def get_mcp_tokens(email: str = Depends(current_user)):
+    return {"tokens": [_token_view(t) for t in await list_mcp_tokens(email)]}
+
+
+@app.post("/api/mcp/tokens", status_code=status.HTTP_201_CREATED)
+async def create_mcp_token(body: MCPTokenCreate, email: str = Depends(current_user)):
+    """Create a token for an MCP client. The token itself is shown once and only its hash is stored."""
+    if len(await list_mcp_tokens(email)) >= MAX_MCP_TOKENS:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            f"You can have up to {MAX_MCP_TOKENS} tokens. Revoke one first.")
+    token = new_token()
+    doc = {
+        "user_email": email,
+        "name": body.name.strip(),
+        "token_hash": hash_token(token),
+        "hint": token[-4:],
+        "created_at": datetime.now(timezone.utc),
+        "last_used_at": None,
+    }
+    doc["_id"] = await save_mcp_token(doc)
+    return {**_token_view(doc), "token": token}
+
+
+@app.delete("/api/mcp/tokens/{token_id}")
+async def revoke_mcp_token(token_id: str, email: str = Depends(current_user)):
+    if not await delete_mcp_token(email, token_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such token")
+    return {"message": "Token revoked"}
+
+
+app.add_route("/mcp", MCPEndpoint(), methods=["GET", "POST", "DELETE"], include_in_schema=False)

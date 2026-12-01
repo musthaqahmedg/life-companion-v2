@@ -3,6 +3,7 @@ import { api } from '../api'
 import { localISODate } from '../mood'
 import AskPanel from './AskPanel'
 import CheckInForm from './CheckInForm'
+import ConnectClaude from './ConnectClaude'
 import History from './History'
 import InsightPanel from './InsightPanel'
 import MoodRibbon from './MoodRibbon'
@@ -100,6 +101,8 @@ export default function Dashboard({ onLogout }) {
           <h2 id="past-title">Past check-ins</h2>
           {!loading && <History entries={entries} onEdit={edit} onDelete={remove} />}
         </section>
+
+        <ConnectClaude />
       </main>
     </div>
   )
