@@ -18,6 +18,7 @@ Captures daily life data and provides AI insights through REST API endpoints. Da
 ✅ Daily check-in: mood (1–10), sleep, exercise and notes, one per day (editable)  
 ✅ Mood ribbon: the last four weeks at a glance, coloured from low to high mood  
 ✅ **AI reflection powered by Claude**, with a built-in fallback when no API key is set  
+✅ **Ask about your check-ins**: a Claude agent that answers questions like "does sleep affect my mood?" by querying your own data with read-only tools  
 ✅ Signup and login with JWT access and refresh tokens (auto-refresh in the browser)  
 ✅ Every entry is private to the logged-in user  
 ✅ Passwords hashed with bcrypt  
@@ -26,7 +27,7 @@ Captures daily life data and provides AI insights through REST API endpoints. Da
 
 ## Endpoints
 
-All `/api/entries` and `/api/insights` routes need `Authorization: Bearer <access_token>`.
+All `/api/entries`, `/api/insights` and `/api/ask` routes need `Authorization: Bearer <access_token>`.
 
 | Method | Path | What it does |
 |---|---|---|
@@ -39,11 +40,28 @@ All `/api/entries` and `/api/insights` routes need `Authorization: Bearer <acces
 | POST | `/api/entries` | Save a check-in; the same date again updates it |
 | DELETE | `/api/entries/{date}` | Delete the check-in for a date (`YYYY-MM-DD`) |
 | POST | `/api/insights` | AI reflection on your last 14 check-ins |
+| POST | `/api/ask` | Ask a question about your check-ins; Claude answers using read-only tools |
 
 Example check-in:
 ```json
 { "date": "2026-11-28", "mood_score": 7, "sleep_hours": 7.5, "exercise_minutes": 25, "notes": "Walk by the canal" }
 ```
+
+Example question (send earlier turns in `history` for follow-ups):
+```json
+{ "question": "Does exercise help me the next day?", "history": [] }
+```
+The reply has `answer`, `steps` (the tools Claude used) and `source` (`claude` or `built-in`).
+
+## How the Ask agent works
+
+`backend/app/agent.py` runs a tool-use loop with Claude on the server:
+
+1. Your last 365 check-ins are loaded for the logged-in user only.
+2. Claude gets five read-only tools: `get_checkins`, `summarize_period`, `compare_by_threshold`, `correlate` (same-day and next-day) and `search_notes`.
+3. Claude calls tools, the server runs them on your data and sends results back, up to 6 rounds, then Claude writes a short answer.
+
+The tools are bound to your account on the server, so Claude can't see anyone else's data or change anything. Without `ANTHROPIC_API_KEY`, or if Claude fails, a built-in answer covers common questions about sleep, exercise and averages.
 
 Full interactive docs: https://life-companion-api.vercel.app/docs
 
@@ -63,7 +81,7 @@ The tests use an in-memory MongoDB, so they need no database or API key.
 
 **Backend:** FastAPI, Pydantic v2, Uvicorn, Motor (async MongoDB driver)
 
-**AI:** Anthropic Claude API (`claude-haiku-5-5` by default) for weekly reflections
+**AI:** Anthropic Claude API (`claude-haiku-5-5` by default) for weekly reflections and the Ask agent
 
 **Auth:** PyJWT (access + refresh tokens), bcrypt
 
@@ -116,10 +134,10 @@ React (Vercel) ──HTTPS + Bearer token──▶ FastAPI (Vercel Functions)
 - Scheduled tasks
 - Data enrichment
 
-**Phase 6: Agentic AI** (Coming)
-- AI agents
-- Intelligent insights
-- MCP tool integration
+**Phase 6: Agentic AI** (in progress)
+- Ask agent: Claude answers questions using read-only tools over your check-ins ✅
+- Follow-up questions keep the conversation context ✅
+- MCP tool integration (coming)
 
 **Phase 7: More testing** (Coming)
 - Unit tests with Pytest
@@ -181,13 +199,14 @@ backend/
 │   ├── auth.py       (passwords, JWT, current_user dependency)
 │   ├── database.py   (MongoDB queries, scoped per user)
 │   ├── insights.py   (Claude reflections + built-in fallback)
+│   ├── agent.py      (Ask agent: Claude tool loop over your check-ins)
 │   └── models.py     (request validation)
-└── tests/test_api.py
+└── tests/            (test_api.py, test_agent.py)
 frontend/src/
 ├── api.js            (fetch wrapper, token refresh)
 ├── mood.js           (mood colours and date helpers)
 ├── App.jsx
-└── components/       (AuthScreen, Dashboard, CheckInForm, MoodRibbon, InsightPanel, History)
+└── components/       (AuthScreen, Dashboard, CheckInForm, MoodRibbon, InsightPanel, AskPanel, History)
 ```
 
 ## Author
