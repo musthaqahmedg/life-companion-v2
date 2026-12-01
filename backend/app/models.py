@@ -1,4 +1,5 @@
 from datetime import date as Date
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -19,3 +20,14 @@ class EntryIn(BaseModel):
     sleep_hours: float = Field(..., ge=0, le=24)
     exercise_minutes: int = Field(0, ge=0, le=1440)
     notes: str = Field("", max_length=1000)
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., max_length=4000)
+
+
+class AskRequest(BaseModel):
+    """A question for the Ask agent, with the earlier turns of the conversation."""
+    question: str = Field(..., min_length=2, max_length=500)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=12)

@@ -16,8 +16,9 @@ from app.database import (
     save_user,
     upsert_entry,
 )
+from app.agent import answer_question
 from app.insights import compute_stats, generate_insight
-from app.models import EntryIn, RefreshRequest, User
+from app.models import AskRequest, EntryIn, RefreshRequest, User
 
 app = FastAPI(title="Life Companion API", version="2.0")
 app.add_middleware(
@@ -109,3 +110,10 @@ async def delete_my_entry(date: str, email: str = Depends(current_user)):
 async def insights(email: str = Depends(current_user)):
     entries = await list_entries(email, limit=14)
     return await generate_insight(entries)
+
+
+@app.post("/api/ask")
+async def ask(body: AskRequest, email: str = Depends(current_user)):
+    """Ask a question about your own check-ins. Claude looks things up with read-only tools."""
+    history = [t.model_dump() for t in body.history]
+    return await answer_question(email, body.question.strip(), history)

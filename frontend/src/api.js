@@ -94,4 +94,5 @@ export const api = {
   saveEntry: (entry) => authed('/api/entries', { method: 'POST', body: entry }),
   deleteEntry: (date) => authed(`/api/entries/${date}`, { method: 'DELETE' }),
   insight: () => authed('/api/insights', { method: 'POST' }),
+  ask: (question, history = []) => authed('/api/ask', { method: 'POST', body: { question, history } }),
 }

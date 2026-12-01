@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { localISODate } from '../mood'
+import AskPanel from './AskPanel'
 import CheckInForm from './CheckInForm'
 import History from './History'
 import InsightPanel from './InsightPanel'
@@ -92,6 +93,8 @@ export default function Dashboard({ onLogout }) {
             </dl>
           )}
         </section>
+
+        <AskPanel entryCount={stats.count || 0} />
 
         <section className="past" aria-labelledby="past-title">
           <h2 id="past-title">Past check-ins</h2>
