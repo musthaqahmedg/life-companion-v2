@@ -69,4 +69,5 @@ Keep this short and update it when a phase moves.
 - Phases 1–4 done: API, MongoDB, auth, dashboard, Claude reflections, tests.
 - Phase 6 (Agentic AI) in progress: the Ask agent and the MCP server are merged and live.
 - Open item: `ANTHROPIC_API_KEY` was not yet set on `life-companion-api` as of 2026-12-01, so AI answers use the built-in fallback.
+- Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. They're progress posts; a public "sign up" launch first needs a privacy policy, account deletion, password reset and a daily limit on AI questions.
 - Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation (reminders, scheduled jobs), phase 7 more testing, phase 8 production hardening.
