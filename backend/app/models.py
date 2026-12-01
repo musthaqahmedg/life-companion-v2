@@ -31,3 +31,8 @@ class AskRequest(BaseModel):
     """A question for the Ask agent, with the earlier turns of the conversation."""
     question: str = Field(..., min_length=2, max_length=500)
     history: list[ChatTurn] = Field(default_factory=list, max_length=12)
+
+
+class MCPTokenCreate(BaseModel):
+    """A label for a new MCP access token, e.g. 'Laptop - Claude Code'."""
+    name: str = Field("Claude", min_length=1, max_length=60)
