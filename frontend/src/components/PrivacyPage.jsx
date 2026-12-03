@@ -2,6 +2,7 @@
 // if you add a new kind of stored data or a new outside service, update this page.
 
 const UPDATED = '3 December 2026'
+// Interim: the parent-company address. Replace with Life Companion's own email once it exists.
 const CONTACT = 'maginfosystems@gmail.com'
 
 export default function PrivacyPage() {

@@ -12,6 +12,11 @@ A personal wellbeing journal. Users log one daily check-in (mood 1–10, sleep h
 - Each session starts with no memory of earlier chats. This file, the README and the git history are the shared memory, so keep them current.
 - Branch, commit and open PRs as the session instructions say; the owner reviews and merges PRs themselves.
 
+## Company and email rule
+
+- MAG Infosystems is the owner's parent company; Life Companion is one of its products.
+- **Email rule:** `maginfosystems@gmail.com` is the parent-company address only. Every product gets its own email named after the product (for example a Life Companion address). Life Companion's own email isn't created yet, so the parent address is the interim contact. When the owner creates it, swap `CONTACT` in `PrivacyPage.jsx` and update this file.
+
 ## Layout
 
 ```
@@ -59,7 +64,7 @@ Run the backend tests and the frontend build before pushing.
 - **Daily AI limit:** `/api/insights` and `/api/ask` call `claim_ai_call` only when Claude would actually be used (`claude_ready()`); over the limit they return the built-in answer with `limit_reached: true` and a `note`. MCP tools don't call Claude, so they aren't limited.
 - **Account deletion** (`DELETE /api/me`) needs the password and removes the user's `users`, `entries`, `mcp_tokens` and `ai_usage` records. A wrong password is 403, not 401, because the frontend treats 401 as "refresh the token". Any new per-user collection must be added to `delete_user_data`.
 - **PWA:** the service worker caches the built app only (fonts are bundled via @fontsource, no Google Fonts). Don't add API routes to its cache; journal data is private.
-- **Privacy policy** is `src/components/PrivacyPage.jsx`, served at `/privacy` (App.jsx checks the path; `frontend/vercel.json` rewrites routes to index.html). Contact: maginfosystems@gmail.com; operator: MAG Infosystems. **If you add a new kind of stored data or a new outside service, update the policy in the same PR.**
+- **Privacy policy** is `src/components/PrivacyPage.jsx`, served at `/privacy` (App.jsx checks the path; `frontend/vercel.json` rewrites routes to index.html). Operator: MAG Infosystems. Contact is set in one place, `CONTACT` at the top of PrivacyPage.jsx. **If you add a new kind of stored data or a new outside service, update the policy in the same PR.**
 - **Frontend style:** plain CSS in `src/index.css` with the tokens in `:root` (pine green, sunrise yellow, dusk indigo). Keep the app keyboard accessible and usable at phone width. `oxlint` warns about setState in effects; the existing data-loading effects accept that warning.
 
 ## Deployment (Vercel)
@@ -77,5 +82,5 @@ Keep this short and update it when a phase moves.
 - Phase 6 (Agentic AI) in progress: the Ask agent and the MCP server are merged and live.
 - Added 2026-12-03: GitHub Actions CI, installable PWA, trends charts, account deletion, daily AI limit, privacy policy, self-hosted fonts.
 - Open item: `ANTHROPIC_API_KEY` was not yet set on `life-companion-api` as of 2026-12-01, so AI answers use the built-in fallback.
-- Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. They're progress posts; a public "sign up" launch still needs password reset (privacy policy, account deletion and the daily AI limit are done). Plan: Resend free tier for email; owner has no domain yet (maginfosystems@gmail.com is the contact).
+- Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. They're progress posts; a public "sign up" launch still needs password reset (privacy policy, account deletion and the daily AI limit are done). Plan: Resend free tier for email; owner has no domain yet. Next step after merging PR #9: password reset.
 - Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation (reminders, scheduled jobs), phase 7 more testing, phase 8 production hardening.
