@@ -43,7 +43,7 @@ export default function AskPanel({ entryCount }) {
     setTurns((t) => [...t, { role: 'user', content: q }])
     try {
       const res = await api.ask(q, history)
-      setTurns((t) => [...t, { role: 'assistant', content: res.answer, steps: res.steps, source: res.source }])
+      setTurns((t) => [...t, { role: 'assistant', content: res.answer, steps: res.steps, source: res.source, note: res.note }])
     } catch (err) {
       setTurns((t) => t.slice(0, -1))
       setQuestion(q)
@@ -94,7 +94,7 @@ export default function AskPanel({ entryCount }) {
                 <p className="fine">
                   {t.source === 'claude'
                     ? (t.steps?.length ? `Claude ${stepsLabel(t.steps)}.` : 'Answered by Claude.')
-                    : 'Built-in answer.'}
+                    : t.note || 'Built-in answer.'}
                 </p>
               )}
             </li>

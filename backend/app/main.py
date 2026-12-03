@@ -14,6 +14,7 @@ from app.auth import (
 )
 from app.database import (
     delete_entry,
+    delete_user_data,
     delete_mcp_token,
     get_user_by_email,
     list_entries,
@@ -22,10 +23,12 @@ from app.database import (
     save_user,
     upsert_entry,
 )
+from app import agent, insights as insights_engine
 from app.agent import answer_question
 from app.insights import compute_stats, generate_insight
+from app.limits import AI_DAILY_LIMIT, claim_ai_call, usage_today
 from app.mcp_server import MCPEndpoint, hash_token, mcp_lifespan, new_token
-from app.models import AskRequest, EntryIn, MCPTokenCreate, RefreshRequest, User
+from app.models import AskRequest, DeleteAccountRequest, EntryIn, MCPTokenCreate, RefreshRequest, User
 
 MAX_MCP_TOKENS = 5
 
@@ -95,7 +98,18 @@ async def refresh(body: RefreshRequest):
 
 @app.get("/api/me")
 async def me(email: str = Depends(current_user)):
-    return {"email": email}
+    return {"email": email, "ai_usage": await usage_today(email)}
+
+
+@app.delete("/api/me")
+async def delete_my_account(body: DeleteAccountRequest, email: str = Depends(current_user)):
+    """Permanently delete the account and everything stored for it (check-ins, MCP tokens, AI usage)."""
+    user = await get_user_by_email(email)
+    if not user or not verify_password(body.password, user["password"]):
+        # 403, not 401: the session is fine, the password is wrong (401 would trigger a token refresh)
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Password is incorrect")
+    removed = await delete_user_data(email)
+    return {"message": "Account deleted", "removed": removed}
 
 
 # ---------- daily check-ins (always scoped to the logged-in user) ----------
@@ -123,17 +137,30 @@ async def delete_my_entry(date: str, email: str = Depends(current_user)):
 
 # ---------- AI insights ----------
 
+LIMIT_NOTE = (f"You've used today's {AI_DAILY_LIMIT} AI answers, so this one is the built-in version. "
+              "The limit resets at midnight UTC.")
+
+
+async def _allow_claude(email: str, would_call_claude: bool) -> bool:
+    """Only calls that would reach Claude count toward the daily limit."""
+    return (not would_call_claude) or await claim_ai_call(email)
+
+
 @app.post("/api/insights")
 async def insights(email: str = Depends(current_user)):
     entries = await list_entries(email, limit=14)
-    return await generate_insight(entries)
+    allowed = await _allow_claude(email, insights_engine.claude_ready(entries))
+    result = await generate_insight(entries, allow_claude=allowed)
+    return result if allowed else {**result, "limit_reached": True, "note": LIMIT_NOTE}
 
 
 @app.post("/api/ask")
 async def ask(body: AskRequest, email: str = Depends(current_user)):
     """Ask a question about your own check-ins. Claude looks things up with read-only tools."""
     history = [t.model_dump() for t in body.history]
-    return await answer_question(email, body.question.strip(), history)
+    allowed = await _allow_claude(email, agent.claude_ready())
+    result = await answer_question(email, body.question.strip(), history, allow_claude=allowed)
+    return result if allowed else {**result, "limit_reached": True, "note": LIMIT_NOTE}
 
 
 # ---------- MCP: personal access tokens and the /mcp endpoint ----------

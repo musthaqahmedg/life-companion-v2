@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { localISODate } from '../mood'
+import AccountPanel from './AccountPanel'
 import AskPanel from './AskPanel'
 import CheckInForm from './CheckInForm'
 import ConnectClaude from './ConnectClaude'
 import History from './History'
 import InsightPanel from './InsightPanel'
 import MoodRibbon from './MoodRibbon'
+import Trends from './Trends'
+import { useInstallPrompt } from '../useInstallPrompt'
 
 function greeting() {
   const h = new Date().getHours()
@@ -17,6 +20,7 @@ function greeting() {
 }
 
 export default function Dashboard({ onLogout }) {
+  const { canInstall, install } = useInstallPrompt()
   const [entries, setEntries] = useState([])
   const [stats, setStats] = useState({ count: 0 })
   const [loading, setLoading] = useState(true)
@@ -61,7 +65,10 @@ export default function Dashboard({ onLogout }) {
     <div className="app">
       <header className="topbar">
         <p className="brand">Life Companion</p>
-        <button type="button" className="link" onClick={onLogout}>Log out</button>
+        <div className="topbar-actions">
+          {canInstall && <button type="button" className="secondary small" onClick={install}>Install app</button>}
+          <button type="button" className="link" onClick={onLogout}>Log out</button>
+        </div>
       </header>
 
       <main className="dash">
@@ -95,6 +102,8 @@ export default function Dashboard({ onLogout }) {
           )}
         </section>
 
+        {!loading && stats.count > 0 && <Trends entries={entries} />}
+
         <AskPanel entryCount={stats.count || 0} />
 
         <section className="past" aria-labelledby="past-title">
@@ -103,6 +112,13 @@ export default function Dashboard({ onLogout }) {
         </section>
 
         <ConnectClaude />
+
+        <AccountPanel onDeleted={onLogout} />
+
+        <footer className="site-foot">
+          <a href="/privacy">Privacy policy</a>
+          <span className="muted">Life Companion by MAG Infosystems</span>
+        </footer>
       </main>
     </div>
   )

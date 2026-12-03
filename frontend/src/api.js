@@ -97,5 +97,10 @@ export const api = {
   mcpTokens: () => authed('/api/mcp/tokens'),
   createMcpToken: (name) => authed('/api/mcp/tokens', { method: 'POST', body: { name } }),
   revokeMcpToken: (id) => authed(`/api/mcp/tokens/${id}`, { method: 'DELETE' }),
+  me: () => authed('/api/me'),
+  async deleteAccount(password) {
+    await authed('/api/me', { method: 'DELETE', body: { password } })
+    store.clear()
+  },
   ask: (question, history = []) => authed('/api/ask', { method: 'POST', body: { question, history } }),
 }

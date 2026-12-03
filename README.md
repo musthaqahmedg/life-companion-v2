@@ -24,7 +24,11 @@ Captures daily life data and provides AI insights through REST API endpoints. Da
 ✅ Every entry is private to the logged-in user  
 ✅ Passwords hashed with bcrypt  
 ✅ Responsive React UI, keyboard accessible, no pop-ups  
-✅ Backend test suite (pytest, in-memory MongoDB)
+✅ **Trends**: mood, sleep and exercise charts over 30 or 90 days  
+✅ **Installable app (PWA)**: add it to your phone's home screen; the app shell loads offline  
+✅ **Delete my account**: removes the account and all its data, after re-entering the password  
+✅ **Daily AI limit**: each user gets a set number of Claude answers per day (default 20), then built-in answers  
+✅ Backend test suite (pytest, in-memory MongoDB) run automatically by **GitHub Actions** on every pull request
 
 ## Endpoints
 
@@ -36,7 +40,8 @@ All `/api/entries`, `/api/insights` and `/api/ask` routes need `Authorization: B
 | POST | `/api/auth/signup` | Create an account, returns access and refresh tokens |
 | POST | `/api/auth/login` | Log in, returns access and refresh tokens |
 | POST | `/api/auth/refresh` | Swap a refresh token for a new access token |
-| GET | `/api/me` | The logged-in user's email |
+| GET | `/api/me` | The logged-in user's email and today's AI usage |
+| DELETE | `/api/me` | Delete the account and all its data (body: `{"password": "..."}`) |
 | GET | `/api/entries` | Your check-ins (newest first) plus summary stats |
 | POST | `/api/entries` | Save a check-in; the same date again updates it |
 | DELETE | `/api/entries/{date}` | Delete the check-in for a date (`YYYY-MM-DD`) |
@@ -110,7 +115,9 @@ The tests use an in-memory MongoDB, so they need no database or API key.
 
 **MCP:** official `mcp` Python SDK (v2), Streamable HTTP transport
 
-**Testing:** pytest, mongomock-motor
+**Testing:** pytest, mongomock-motor, GitHub Actions CI
+
+**PWA:** vite-plugin-pwa (Workbox service worker, web app manifest)
 
 ## Architecture
 
@@ -160,12 +167,16 @@ React (Vercel) ──HTTPS + Bearer token──▶ FastAPI (Vercel Functions)
 - Follow-up questions keep the conversation context ✅
 - MCP server so Claude Code and other MCP clients can read your journal ✅
 
-**Phase 7: More testing** (Coming)
+**Phase 7: More testing** (in progress)
+- GitHub Actions runs the backend tests and frontend build on every pull request ✅
 - Unit tests with Pytest
 - Integration tests
 - API testing
 
-**Phase 8: Production hardening** (Coming)
+**Phase 8: Production hardening** (in progress)
+- Account deletion and a daily AI limit ✅
+- Privacy policy at `/privacy` ✅
+- Still to do: password reset
 - Docker containerization
 - Cloud deployment (GCP/Azure)
 - Production setup
@@ -203,6 +214,7 @@ MONGO_URL=mongodb+srv://username:password@cluster.mongodb.net/
 SECRET_KEY=a-long-random-string-for-signing-jwts
 ANTHROPIC_API_KEY=sk-ant-...        # optional: enables Claude reflections
 CLAUDE_MODEL=claude-haiku-5-5        # optional
+AI_DAILY_LIMIT=20                    # optional: Claude answers per user per day
 ```
 
 Frontend (`frontend/.env` locally, or Vercel project settings):
@@ -230,6 +242,10 @@ frontend/src/
 ├── App.jsx
 └── components/       (AuthScreen, Dashboard, CheckInForm, MoodRibbon, InsightPanel, AskPanel, ConnectClaude, History)
 ```
+
+## Privacy
+
+See the [privacy policy](https://life-companion-web.vercel.app/privacy). Life Companion is run by MAG Infosystems.
 
 ## Author
 

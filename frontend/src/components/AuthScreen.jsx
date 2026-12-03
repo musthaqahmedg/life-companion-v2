@@ -85,6 +85,11 @@ export default function AuthScreen({ onAuthed }) {
             {busy ? (isLogin ? 'Logging in…' : 'Creating account…') : isLogin ? 'Log in' : 'Create account'}
           </button>
         </form>
+
+        <p className="fine">
+          {isLogin ? '' : 'By creating an account you agree to how we handle your data. '}
+          <a href="/privacy">Privacy policy</a>
+        </p>
       </section>
     </main>
   )

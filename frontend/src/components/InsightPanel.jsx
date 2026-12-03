@@ -43,6 +43,7 @@ export default function InsightPanel({ entryCount }) {
           {insight.suggestion && (
             <p className="insight-try"><strong>Try this week:</strong> {insight.suggestion}</p>
           )}
+          {insight.note && <p className="fine">{insight.note}</p>}
           <p className="fine">
             {insight.source === 'claude' ? 'Written by Claude from your check-ins.' : 'Built-in summary of your check-ins.'} Not medical advice.
           </p>
