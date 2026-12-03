@@ -12,7 +12,7 @@
   --sunrise: #f2b544;
   --sunrise-deep: #d99a2b;
 
-  --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
 
   --r-sm: 6px;
@@ -348,3 +348,12 @@ textarea { resize: vertical; min-height: 84px; }
 .danger-zone .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .primary.danger-btn { background: var(--danger); border-color: var(--danger); }
 .primary.danger-btn:hover:not(:disabled) { background: #872f2f; border-color: #872f2f; }
+
+/* ---------- privacy page + footer ---------- */
+a { color: var(--pine); text-underline-offset: 3px; }
+a.brand { text-decoration: none; }
+.policy { max-width: 70ch; margin: 0 auto; padding: 8px clamp(20px, 4vw, 48px) 80px; display: grid; gap: 14px; }
+.policy h1 { font-size: clamp(2rem, 4vw, 2.6rem); letter-spacing: -0.02em; }
+.policy h2 { font-size: 1.25rem; margin-top: 18px; }
+.policy ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.site-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 0.92rem; }

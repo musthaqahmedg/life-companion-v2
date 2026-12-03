@@ -25,17 +25,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Cache the app itself. Never cache API responses: journal data is private
+        // Cache the app itself (including its bundled fonts). Never cache API responses: journal data is private
         // and should always come fresh from the server.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'google-fonts', expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 } },
-          },
-        ],
       },
     }),
   ],

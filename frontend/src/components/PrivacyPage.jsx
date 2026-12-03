@@ -1,0 +1,79 @@
+// Plain-language privacy policy. Keep it in sync with what the app actually does:
+// if you add a new kind of stored data or a new outside service, update this page.
+
+const UPDATED = '3 December 2026'
+const CONTACT = 'maginfosystems@gmail.com'
+
+export default function PrivacyPage() {
+  return (
+    <div className="app">
+      <header className="topbar">
+        <a className="brand" href="/">Life Companion</a>
+        <a className="link" href="/">Back to the app</a>
+      </header>
+
+      <main className="policy">
+        <h1>Privacy policy</h1>
+        <p className="muted">Last updated {UPDATED}</p>
+
+        <p>
+          Life Companion is run by <strong>MAG Infosystems</strong>. This page explains what we store,
+          why, and how you can delete it. Questions: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+        </p>
+
+        <h2>What we store</h2>
+        <ul>
+          <li><strong>Your account:</strong> your email address and your password. The password is scrambled (hashed with bcrypt), so we can't read it.</li>
+          <li><strong>Your check-ins:</strong> the date, mood, sleep, exercise and any notes you write.</li>
+          <li><strong>Claude connection tokens</strong>, if you create any: only a scrambled version (SHA-256 hash), a name you choose and the last 4 characters.</li>
+          <li><strong>AI usage:</strong> a count of how many AI answers you used each day, to apply the daily limit.</li>
+        </ul>
+        <p>We don't collect your name, phone number, location or payment details.</p>
+
+        <h2>Why we store it</h2>
+        <p>Only to run the app for you: to log you in, show your check-ins, charts and reflections, and answer your questions about your own data.</p>
+        <p>We don't sell your data, show ads, or use tracking or analytics tools.</p>
+
+        <h2>AI features</h2>
+        <p>
+          When you ask for a reflection or use Ask, your recent check-ins (including notes) may be sent
+          to <strong>Anthropic</strong>, the company behind Claude, to write the answer. It's sent only when you
+          press the button, and only your own data. If Claude isn't available, the app answers with a
+          built-in summary instead and nothing is sent.
+        </p>
+        <p>AI answers are not medical advice.</p>
+
+        <h2>Where it's kept</h2>
+        <p>
+          Your data is stored in a <strong>MongoDB Atlas</strong> database. The app runs on <strong>Vercel</strong>.
+          Their servers may be outside India. Data travels over encrypted connections (HTTPS).
+        </p>
+        <p>
+          Your browser keeps your login (access and refresh tokens) and email in its local storage so you stay
+          logged in. Logging out removes them. The installable app version also stores the app's own files
+          on your device so it opens quickly, but not your journal data.
+        </p>
+
+        <h2>Who can see your data</h2>
+        <p>
+          Only you, when logged in. Each account can only reach its own check-ins. MAG Infosystems
+          doesn't look at your entries, except if needed to fix a problem you report or if required by law.
+        </p>
+
+        <h2>Your choices</h2>
+        <ul>
+          <li><strong>See and fix your data:</strong> everything you've entered is shown in the app, and you can edit any check-in.</li>
+          <li><strong>Delete a check-in:</strong> use Delete next to it.</li>
+          <li><strong>Delete your account:</strong> go to Account → Delete my account. This removes your account, all check-ins, connection tokens and AI usage records right away. Copies may remain in service backups for a short time before they're overwritten.</li>
+          <li><strong>Anything else:</strong> email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</li>
+        </ul>
+
+        <h2>Age</h2>
+        <p>Life Companion is meant for people aged 18 and over.</p>
+
+        <h2>Changes</h2>
+        <p>If this policy changes, we'll update the date at the top of this page.</p>
+      </main>
+    </div>
+  )
+}

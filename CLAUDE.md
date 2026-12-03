@@ -27,7 +27,7 @@ backend/            FastAPI app (deployed as Vercel project life-companion-api)
   tests/            pytest with an in-memory MongoDB (mongomock-motor)
 frontend/           React 19 + Vite (deployed as Vercel project life-companion-web)
   src/api.js        fetch wrapper with automatic token refresh
-  src/components/   Dashboard, CheckInForm, MoodRibbon, Trends, InsightPanel, AskPanel, ConnectClaude, History, AccountPanel
+  src/components/   Dashboard, CheckInForm, MoodRibbon, Trends, InsightPanel, AskPanel, ConnectClaude, History, AccountPanel, PrivacyPage
   vite.config.js    vite-plugin-pwa: manifest + service worker (app shell only, never API responses)
 .github/workflows/ci.yml  GitHub Actions: backend pytest + frontend lint/build on every PR and push to main
 ```
@@ -58,7 +58,8 @@ Run the backend tests and the frontend build before pushing.
 - **MCP tokens:** only a SHA-256 hash is stored; the token is shown once; at most 5 per user.
 - **Daily AI limit:** `/api/insights` and `/api/ask` call `claim_ai_call` only when Claude would actually be used (`claude_ready()`); over the limit they return the built-in answer with `limit_reached: true` and a `note`. MCP tools don't call Claude, so they aren't limited.
 - **Account deletion** (`DELETE /api/me`) needs the password and removes the user's `users`, `entries`, `mcp_tokens` and `ai_usage` records. A wrong password is 403, not 401, because the frontend treats 401 as "refresh the token". Any new per-user collection must be added to `delete_user_data`.
-- **PWA:** the service worker caches the built app and Google Fonts only. Don't add API routes to its cache; journal data is private.
+- **PWA:** the service worker caches the built app only (fonts are bundled via @fontsource, no Google Fonts). Don't add API routes to its cache; journal data is private.
+- **Privacy policy** is `src/components/PrivacyPage.jsx`, served at `/privacy` (App.jsx checks the path; `frontend/vercel.json` rewrites routes to index.html). Contact: maginfosystems@gmail.com; operator: MAG Infosystems. **If you add a new kind of stored data or a new outside service, update the policy in the same PR.**
 - **Frontend style:** plain CSS in `src/index.css` with the tokens in `:root` (pine green, sunrise yellow, dusk indigo). Keep the app keyboard accessible and usable at phone width. `oxlint` warns about setState in effects; the existing data-loading effects accept that warning.
 
 ## Deployment (Vercel)
@@ -74,7 +75,7 @@ Keep this short and update it when a phase moves.
 
 - Phases 1–4 done: API, MongoDB, auth, dashboard, Claude reflections, tests.
 - Phase 6 (Agentic AI) in progress: the Ask agent and the MCP server are merged and live.
-- Added 2026-12-03: GitHub Actions CI, installable PWA, trends charts, account deletion, daily AI limit.
+- Added 2026-12-03: GitHub Actions CI, installable PWA, trends charts, account deletion, daily AI limit, privacy policy, self-hosted fonts.
 - Open item: `ANTHROPIC_API_KEY` was not yet set on `life-companion-api` as of 2026-12-01, so AI answers use the built-in fallback.
-- Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. They're progress posts; a public "sign up" launch still needs a privacy policy and password reset (account deletion and the daily AI limit are done).
+- Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. They're progress posts; a public "sign up" launch still needs password reset (privacy policy, account deletion and the daily AI limit are done). Plan: Resend free tier for email; owner has no domain yet (maginfosystems@gmail.com is the contact).
 - Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation (reminders, scheduled jobs), phase 7 more testing, phase 8 production hardening.

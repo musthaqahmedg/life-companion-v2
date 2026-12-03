@@ -175,7 +175,8 @@ React (Vercel) ──HTTPS + Bearer token──▶ FastAPI (Vercel Functions)
 
 **Phase 8: Production hardening** (in progress)
 - Account deletion and a daily AI limit ✅
-- Still to do: privacy policy, password reset
+- Privacy policy at `/privacy` ✅
+- Still to do: password reset
 - Docker containerization
 - Cloud deployment (GCP/Azure)
 - Production setup
@@ -241,6 +242,10 @@ frontend/src/
 ├── App.jsx
 └── components/       (AuthScreen, Dashboard, CheckInForm, MoodRibbon, InsightPanel, AskPanel, ConnectClaude, History)
 ```
+
+## Privacy
+
+See the [privacy policy](https://life-companion-web.vercel.app/privacy). Life Companion is run by MAG Infosystems.
 
 ## Author
 

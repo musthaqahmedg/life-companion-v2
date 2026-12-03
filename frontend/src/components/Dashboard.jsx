@@ -114,6 +114,11 @@ export default function Dashboard({ onLogout }) {
         <ConnectClaude />
 
         <AccountPanel onDeleted={onLogout} />
+
+        <footer className="site-foot">
+          <a href="/privacy">Privacy policy</a>
+          <span className="muted">Life Companion by MAG Infosystems</span>
+        </footer>
       </main>
     </div>
   )
