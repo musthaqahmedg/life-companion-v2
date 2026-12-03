@@ -123,8 +123,13 @@ async def claude_insight(entries: list[dict]) -> dict:
     }
 
 
-async def generate_insight(entries: list[dict]) -> dict:
-    if entries and ANTHROPIC_API_KEY:
+def claude_ready(entries: list[dict]) -> bool:
+    """Whether generate_insight would call Claude (used to decide if it counts toward the daily limit)."""
+    return bool(entries and ANTHROPIC_API_KEY)
+
+
+async def generate_insight(entries: list[dict], allow_claude: bool = True) -> dict:
+    if allow_claude and claude_ready(entries):
         try:
             return {**await claude_insight(entries), "source": "claude"}
         except Exception as exc:  # network, quota, or malformed output: never break the dashboard

@@ -36,3 +36,8 @@ class AskRequest(BaseModel):
 class MCPTokenCreate(BaseModel):
     """A label for a new MCP access token, e.g. 'Laptop - Claude Code'."""
     name: str = Field("Claude", min_length=1, max_length=60)
+
+
+class DeleteAccountRequest(BaseModel):
+    """Account deletion needs the password again, so a stolen session can't wipe the account."""
+    password: str = Field(..., min_length=1, max_length=72)

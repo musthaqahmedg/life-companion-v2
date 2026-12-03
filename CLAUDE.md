@@ -22,11 +22,14 @@ backend/            FastAPI app (deployed as Vercel project life-companion-api)
   app/insights.py   /api/insights reflection: Claude with a built-in fallback
   app/agent.py      /api/ask agent: Claude tool loop over read-only UserTools
   app/mcp_server.py MCP server at /mcp + personal access tokens (lc_...)
+  app/limits.py     daily cap on Claude calls per user (AI_DAILY_LIMIT, default 20)
   app/models.py     Pydantic request models
   tests/            pytest with an in-memory MongoDB (mongomock-motor)
 frontend/           React 19 + Vite (deployed as Vercel project life-companion-web)
   src/api.js        fetch wrapper with automatic token refresh
-  src/components/   Dashboard, CheckInForm, MoodRibbon, InsightPanel, AskPanel, ConnectClaude, History
+  src/components/   Dashboard, CheckInForm, MoodRibbon, Trends, InsightPanel, AskPanel, ConnectClaude, History, AccountPanel
+  vite.config.js    vite-plugin-pwa: manifest + service worker (app shell only, never API responses)
+.github/workflows/ci.yml  GitHub Actions: backend pytest + frontend lint/build on every PR and push to main
 ```
 
 `requirements.txt` exists at the repo root and in `backend/`; keep them identical.
@@ -53,6 +56,9 @@ Run the backend tests and the frontend build before pushing.
 - **Claude model** comes from the `CLAUDE_MODEL` env var (default `claude-haiku-5-5`). The `anthropic` SDK is 2.x.
 - **MCP uses the `mcp` Python SDK 2.x**, where FastMCP was renamed `MCPServer` (`from mcp.server.mcpserver import MCPServer`). The HTTP transport only works inside `session_manager.run()`, which the FastAPI lifespan starts via `mcp_lifespan()`. The SDK's session manager can only run once, so the transport is rebuilt on each startup. Tests that call `/mcp` must use `with TestClient(app)` so the lifespan runs.
 - **MCP tokens:** only a SHA-256 hash is stored; the token is shown once; at most 5 per user.
+- **Daily AI limit:** `/api/insights` and `/api/ask` call `claim_ai_call` only when Claude would actually be used (`claude_ready()`); over the limit they return the built-in answer with `limit_reached: true` and a `note`. MCP tools don't call Claude, so they aren't limited.
+- **Account deletion** (`DELETE /api/me`) needs the password and removes the user's `users`, `entries`, `mcp_tokens` and `ai_usage` records. A wrong password is 403, not 401, because the frontend treats 401 as "refresh the token". Any new per-user collection must be added to `delete_user_data`.
+- **PWA:** the service worker caches the built app and Google Fonts only. Don't add API routes to its cache; journal data is private.
 - **Frontend style:** plain CSS in `src/index.css` with the tokens in `:root` (pine green, sunrise yellow, dusk indigo). Keep the app keyboard accessible and usable at phone width. `oxlint` warns about setState in effects; the existing data-loading effects accept that warning.
 
 ## Deployment (Vercel)
@@ -68,6 +74,7 @@ Keep this short and update it when a phase moves.
 
 - Phases 1–4 done: API, MongoDB, auth, dashboard, Claude reflections, tests.
 - Phase 6 (Agentic AI) in progress: the Ask agent and the MCP server are merged and live.
+- Added 2026-12-03: GitHub Actions CI, installable PWA, trends charts, account deletion, daily AI limit.
 - Open item: `ANTHROPIC_API_KEY` was not yet set on `life-companion-api` as of 2026-12-01, so AI answers use the built-in fallback.
-- Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. They're progress posts; a public "sign up" launch first needs a privacy policy, account deletion, password reset and a daily limit on AI questions.
+- Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. They're progress posts; a public "sign up" launch still needs a privacy policy and password reset (account deletion and the daily AI limit are done).
 - Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation (reminders, scheduled jobs), phase 7 more testing, phase 8 production hardening.

@@ -95,3 +95,36 @@ async def delete_mcp_token(user_email: str, token_id: str) -> bool:
         return False
     result = await get_db().mcp_tokens.delete_one({"_id": oid, "user_email": user_email})
     return result.deleted_count == 1
+
+
+# ---------- AI usage (one counter per user per UTC day) ----------
+
+async def increment_ai_usage(user_email: str, day: str) -> int:
+    """Add one AI call to today's counter and return the new count."""
+    from pymongo import ReturnDocument
+    doc = await get_db().ai_usage.find_one_and_update(
+        {"user_email": user_email, "day": day},
+        {"$inc": {"count": 1}},
+        upsert=True,
+        return_document=ReturnDocument.AFTER,
+    )
+    return doc["count"]
+
+
+async def get_ai_usage(user_email: str, day: str) -> int:
+    doc = await get_db().ai_usage.find_one({"user_email": user_email, "day": day})
+    return doc["count"] if doc else 0
+
+
+# ---------- account deletion ----------
+
+async def delete_user_data(user_email: str) -> dict:
+    """Delete everything stored for this user. Returns how many records went from each collection."""
+    db = get_db()
+    removed = {}
+    for name in ("entries", "mcp_tokens", "ai_usage"):
+        result = await db[name].delete_many({"user_email": user_email})
+        removed[name] = result.deleted_count
+    result = await db.users.delete_one({"email": user_email})
+    removed["users"] = result.deleted_count
+    return removed

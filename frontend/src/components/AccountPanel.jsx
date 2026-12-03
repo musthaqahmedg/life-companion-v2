@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react'
+import { api } from '../api'
+
+// Account details, today's AI usage, and permanent account deletion.
+export default function AccountPanel({ onDeleted }) {
+  const [usage, setUsage] = useState(null)
+  const [open, setOpen] = useState(false)
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    api.me().then((me) => setUsage(me.ai_usage)).catch(() => {})
+  }, [])
+
+  async function remove(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      await api.deleteAccount(password)
+      onDeleted()
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="account" aria-labelledby="account-title">
+      <h2 id="account-title">Account</h2>
+      <dl className="account-facts">
+        <div><dt>Signed in as</dt><dd>{api.email()}</dd></div>
+        {usage && <div><dt>AI answers today</dt><dd>{usage.used} of {usage.limit}</dd></div>}
+      </dl>
+
+      {!open ? (
+        <button type="button" className="link danger" onClick={() => setOpen(true)}>Delete my account</button>
+      ) : (
+        <form className="danger-zone" onSubmit={remove}>
+          <p>
+            This permanently deletes your account, all your check-ins and any Claude connection tokens.
+            It can't be undone.
+          </p>
+          <label className="field">
+            <span>Type your password to confirm</span>
+            <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="row">
+            <button type="submit" className="primary danger-btn" disabled={busy || !password}>
+              {busy ? 'Deleting…' : 'Delete my account'}
+            </button>
+            <button type="button" className="link" onClick={() => { setOpen(false); setPassword(''); setError('') }}>Keep my account</button>
+          </div>
+        </form>
+      )}
+    </section>
+  )
+}

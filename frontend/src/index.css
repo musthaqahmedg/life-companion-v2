@@ -10,6 +10,7 @@
   --danger: #a33a3a;
   --dusk: #4b4e8c;
   --sunrise: #f2b544;
+  --sunrise-deep: #d99a2b;
 
   --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
@@ -318,3 +319,32 @@ textarea { resize: vertical; min-height: 84px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .mood-scale button.is-on, .ribbon-day > button:hover { transform: none; }
 }
+
+/* ---------- topbar actions ---------- */
+.topbar-actions { display: flex; align-items: center; gap: 14px; }
+.secondary.small { padding: 6px 12px; font-size: 0.9rem; }
+
+/* ---------- trends ---------- */
+.trends { display: grid; gap: 16px; }
+.seg { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); padding: 3px; border-radius: var(--r-sm); }
+.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 4px; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+.seg button.is-active { background: var(--pine-wash); color: var(--pine-deep); }
+.charts { display: grid; gap: 6px; min-width: 0; }
+.chart { margin: 0; }
+.chart figcaption { display: flex; gap: 10px; align-items: baseline; margin-bottom: 2px; }
+.chart-label { font-weight: 700; }
+.chart-avg { color: var(--ink-soft); font-size: 0.9rem; }
+.chart svg { display: block; overflow: visible; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .tick { fill: var(--ink-soft); font-size: 11px; font-family: var(--body); }
+
+/* ---------- account ---------- */
+.account { display: grid; gap: 14px; padding-top: 28px; border-top: 1px solid var(--line); }
+.account-facts { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 40px; }
+.account-facts dt { font-size: 0.88rem; color: var(--ink-soft); }
+.account-facts dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.account > .link { justify-self: start; }
+.danger-zone { display: grid; gap: 14px; max-width: 520px; padding: 18px; border: 1.5px solid #e6c4c4; border-radius: var(--r-md); background: #fbf3f3; }
+.danger-zone .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.primary.danger-btn { background: var(--danger); border-color: var(--danger); }
+.primary.danger-btn:hover:not(:disabled) { background: #872f2f; border-color: #872f2f; }

@@ -49,7 +49,7 @@ def test_refresh_token_cannot_be_used_as_access_token(client):
     assert client.get("/api/me", headers=bad).status_code == 401
     r = client.post("/api/auth/refresh", json={"refresh_token": body["refresh_token"]})
     assert r.status_code == 200
-    assert client.get("/api/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"}).json() == {"email": "a@example.com"}
+    assert client.get("/api/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"}).json()["email"] == "a@example.com"
 
 
 def test_checkin_upsert_list_delete_and_isolation(client):

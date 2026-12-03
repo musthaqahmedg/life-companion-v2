@@ -345,9 +345,15 @@ def builtin_answer(question: str, tools: UserTools) -> str:
             "Detailed answers need the Claude connection, which isn't available right now.")
 
 
-async def answer_question(user_email: str, question: str, history: list[dict]) -> dict:
+def claude_ready() -> bool:
+    """Whether answer_question would call Claude (used to decide if it counts toward the daily limit)."""
+    return bool(ANTHROPIC_API_KEY)
+
+
+async def answer_question(user_email: str, question: str, history: list[dict],
+                          allow_claude: bool = True) -> dict:
     tools = UserTools(await list_entries(user_email, limit=HISTORY_LIMIT))
-    if ANTHROPIC_API_KEY:
+    if allow_claude and claude_ready():
         try:
             return {**await claude_answer(question, history, tools), "source": "claude"}
         except Exception as exc:  # network, quota, bad output: fall back, never 500
