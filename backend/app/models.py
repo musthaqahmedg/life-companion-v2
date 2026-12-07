@@ -41,3 +41,12 @@ class MCPTokenCreate(BaseModel):
 class DeleteAccountRequest(BaseModel):
     """Account deletion needs the password again, so a stolen session can't wipe the account."""
     password: str = Field(..., min_length=1, max_length=72)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=254)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=20, max_length=200)
+    new_password: str = Field(..., min_length=8, max_length=72)

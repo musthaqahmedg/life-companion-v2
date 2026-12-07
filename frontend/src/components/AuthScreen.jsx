@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api } from '../api'
 import { lastNDays } from '../mood'
+import ForgotPasswordForm from './ForgotPasswordForm'
 import MoodRibbon from './MoodRibbon'
 
 // A made-up month for the welcome screen, so the ribbon shows what it does.
@@ -13,6 +14,7 @@ export default function AuthScreen({ onAuthed }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [forgot, setForgot] = useState(false)
 
   const isLogin = mode === 'login'
 
@@ -49,6 +51,11 @@ export default function AuthScreen({ onAuthed }) {
         <p className="ribbon-caption">Each square is a day, coloured from low mood to high.</p>
       </section>
 
+      {forgot ? (
+        <section className="auth-panel" aria-labelledby="forgot-title">
+          <ForgotPasswordForm initialEmail={email} onBack={() => setForgot(false)} />
+        </section>
+      ) : (
       <section className="auth-panel" aria-labelledby="auth-title">
         <div className="tabs" role="tablist">
           <button role="tab" aria-selected={isLogin} className={isLogin ? 'is-active' : ''} onClick={() => switchMode('login')}>
@@ -78,6 +85,11 @@ export default function AuthScreen({ onAuthed }) {
             />
             {!isLogin && <small>At least 8 characters.</small>}
           </label>
+          {isLogin && (
+            <button type="button" className="link forgot-link" onClick={() => { setError(''); setForgot(true) }}>
+              Forgot password?
+            </button>
+          )}
 
           {error && <p className="error" role="alert">{error}</p>}
 
@@ -91,6 +103,7 @@ export default function AuthScreen({ onAuthed }) {
           <a href="/privacy">Privacy policy</a>
         </p>
       </section>
+      )}
     </main>
   )
 }

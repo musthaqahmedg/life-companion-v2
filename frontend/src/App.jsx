@@ -3,6 +3,7 @@ import { api, setSessionExpiredHandler } from './api'
 import AuthScreen from './components/AuthScreen'
 import Dashboard from './components/Dashboard'
 import PrivacyPage from './components/PrivacyPage'
+import ResetPasswordPage from './components/ResetPasswordPage'
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(api.isLoggedIn())
@@ -17,6 +18,7 @@ function App() {
   }
 
   if (window.location.pathname === '/privacy') return <PrivacyPage />
+  if (window.location.pathname === '/reset-password') return <ResetPasswordPage />
 
   return loggedIn
     ? <Dashboard onLogout={logout} />

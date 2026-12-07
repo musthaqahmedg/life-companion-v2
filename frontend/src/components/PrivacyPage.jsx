@@ -1,9 +1,9 @@
 // Plain-language privacy policy. Keep it in sync with what the app actually does:
 // if you add a new kind of stored data or a new outside service, update this page.
 
-const UPDATED = '3 December 2026'
-// Interim: the parent-company address. Replace with Life Companion's own email once it exists.
-const CONTACT = 'maginfosystems@gmail.com'
+const UPDATED = '7 December 2026'
+// Life Companion's own address (the parent company uses maginfosystems@gmail.com).
+const CONTACT = 'lifecompanion.maginfosystems@gmail.com'
 
 export default function PrivacyPage() {
   return (
@@ -28,6 +28,7 @@ export default function PrivacyPage() {
           <li><strong>Your check-ins:</strong> the date, mood, sleep, exercise and any notes you write.</li>
           <li><strong>Claude connection tokens</strong>, if you create any: only a scrambled version (SHA-256 hash), a name you choose and the last 4 characters.</li>
           <li><strong>AI usage:</strong> a count of how many AI answers you used each day, to apply the daily limit.</li>
+          <li><strong>Password reset links</strong>, if you ask for one: a scrambled version of the link's code, when it was made and whether it was used. Each link expires after 30 minutes.</li>
         </ul>
         <p>We don't collect your name, phone number, location or payment details.</p>
 
@@ -43,6 +44,13 @@ export default function PrivacyPage() {
           built-in summary instead and nothing is sent.
         </p>
         <p>AI answers are not medical advice.</p>
+
+        <h2>Emails</h2>
+        <p>
+          We only email you when you ask to reset your password. These emails are sent from
+          {' '}<strong>{CONTACT}</strong> through <strong>Gmail</strong> (Google), so Google handles the message on the way to you.
+          We don't send newsletters or marketing.
+        </p>
 
         <h2>Where it's kept</h2>
         <p>
@@ -65,7 +73,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>See and fix your data:</strong> everything you've entered is shown in the app, and you can edit any check-in.</li>
           <li><strong>Delete a check-in:</strong> use Delete next to it.</li>
-          <li><strong>Delete your account:</strong> go to Account → Delete my account. This removes your account, all check-ins, connection tokens and AI usage records right away. Copies may remain in service backups for a short time before they're overwritten.</li>
+          <li><strong>Delete your account:</strong> go to Account → Delete my account. This removes your account, all check-ins, connection tokens, AI usage records and reset links right away. Copies may remain in service backups for a short time before they're overwritten.</li>
           <li><strong>Anything else:</strong> email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</li>
         </ul>
 

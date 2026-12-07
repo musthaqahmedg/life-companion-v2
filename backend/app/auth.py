@@ -26,7 +26,9 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def _make_token(email: str, kind: str, lifetime: timedelta) -> str:
-    payload = {"sub": email, "type": kind, "exp": datetime.now(timezone.utc) + lifetime}
+    now = datetime.now(timezone.utc)
+    # iat (issued at) lets the refresh route reject tokens issued before a password reset
+    payload = {"sub": email, "type": kind, "iat": now, "exp": now + lifetime}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
@@ -40,6 +42,11 @@ def create_refresh_token(email: str) -> str:
 
 def decode_token(token: str, expected_type: str) -> str:
     """Return the email inside a valid token of the expected type, or raise 401."""
+    return decode_token_payload(token, expected_type)["sub"]
+
+
+def decode_token_payload(token: str, expected_type: str) -> dict:
+    """Return the full payload of a valid token of the expected type, or raise 401."""
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Session expired or invalid. Please log in again.",
@@ -51,7 +58,7 @@ def decode_token(token: str, expected_type: str) -> str:
         raise unauthorized
     if payload.get("type") != expected_type or not payload.get("sub"):
         raise unauthorized
-    return payload["sub"]
+    return payload
 
 
 bearer = HTTPBearer(auto_error=False)

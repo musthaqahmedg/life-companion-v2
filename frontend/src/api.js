@@ -89,6 +89,8 @@ export const api = {
     store.save(await raw('/api/auth/signup', { method: 'POST', body: { email, password } }))
   },
   logout() { store.clear() },
+  forgotPassword: (email) => raw('/api/auth/forgot-password', { method: 'POST', body: { email } }),
+  resetPassword: (token, new_password) => raw('/api/auth/reset-password', { method: 'POST', body: { token, new_password } }),
 
   entries: () => authed('/api/entries?limit=90'),
   saveEntry: (entry) => authed('/api/entries', { method: 'POST', body: entry }),
