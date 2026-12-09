@@ -54,6 +54,13 @@ export default function PrivacyPage() {
           We don't send newsletters or marketing.
         </p>
 
+        <h2>Voice check-in</h2>
+        <p>
+          If you tap <strong>Say it instead</strong>, your browser's own speech-to-text turns your words into text.
+          Depending on the browser, the audio may be processed by its maker (in Chrome, by Google). Life Companion
+          never receives or stores audio, only the text, which goes into your notes so you can edit it before saving.
+        </p>
+
         <h2>Where it's kept</h2>
         <p>
           Your data is stored in a <strong>MongoDB Atlas</strong> database. The app runs on <strong>Vercel</strong>.

@@ -28,6 +28,7 @@ Captures daily life data and provides AI insights through REST API endpoints. Da
 ✅ **Installable app (PWA)**: add it to your phone's home screen; the app shell loads offline  
 ✅ **Delete my account**: removes the account and all its data, after re-entering the password  
 ✅ **Forgot password**: one-time reset link by email (30 minutes), sent through Gmail  
+✅ **Voice check-in**: say "slept 7 hours, walked 20 minutes, feeling good" and the form fills itself (browser speech-to-text, free)  
 ✅ **Daily reminders**: optional evening email if you haven't checked in (Vercel Cron), one-click unsubscribe  
 ✅ **Daily AI limit**: each user gets a set number of Claude answers per day (default 20), then built-in answers  
 ✅ Backend test suite (pytest, in-memory MongoDB) run automatically by **GitHub Actions** on every pull request

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import VoiceCheckIn from './VoiceCheckIn'
 import { localISODate, moodColor, moodInk, prettyDate, MOOD_WORDS } from '../mood'
 
 const blank = { mood_score: null, sleep_hours: '', exercise_minutes: '', notes: '' }
@@ -58,6 +59,16 @@ export default function CheckInForm({ date, setDate, existing, onSave }) {
           <input type="date" value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} />
         </label>
       </div>
+
+      <VoiceCheckIn
+        onResult={(found, text) => setForm((f) => ({
+          ...f,
+          ...(found.mood_score ? { mood_score: found.mood_score } : {}),
+          ...(found.sleep_hours !== undefined ? { sleep_hours: String(found.sleep_hours) } : {}),
+          ...(found.exercise_minutes !== undefined ? { exercise_minutes: String(found.exercise_minutes) } : {}),
+          notes: f.notes ? `${f.notes} ${text}` : text,
+        }))}
+      />
 
       <fieldset className="mood-picker">
         <legend>

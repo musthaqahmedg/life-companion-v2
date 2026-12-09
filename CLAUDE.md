@@ -35,7 +35,8 @@ backend/            FastAPI app (deployed as Vercel project life-companion-api)
   tests/            pytest with an in-memory MongoDB (mongomock-motor)
 frontend/           React 19 + Vite (deployed as Vercel project life-companion-web)
   src/api.js        fetch wrapper with automatic token refresh
-  src/components/   Dashboard, CheckInForm, MoodRibbon, Trends, InsightPanel, AskPanel, ConnectClaude, History, AccountPanel, PrivacyPage, ForgotPasswordForm, ResetPasswordPage
+  src/voiceParse.js turns a spoken check-in into form values (tests: src/voiceParse.test.js, `npm test`)
+  src/components/   Dashboard, CheckInForm, MoodRibbon, Trends, InsightPanel, AskPanel, ConnectClaude, History, AccountPanel, PrivacyPage, ForgotPasswordForm, ResetPasswordPage, VoiceCheckIn
   vite.config.js    vite-plugin-pwa: manifest + service worker (app shell only, never API responses)
 .github/workflows/ci.yml  GitHub Actions: backend pytest + frontend lint/build on every PR and push to main
 ```
@@ -52,7 +53,7 @@ cd backend && pip install -r requirements-dev.txt && pytest -q
 cd backend && uvicorn app.main:app --reload
 
 # frontend
-cd frontend && npm ci && npm run lint && npm run build
+cd frontend && npm ci && npm run lint && npm test && npm run build
 ```
 
 Run the backend tests and the frontend build before pushing.
@@ -68,6 +69,7 @@ Run the backend tests and the frontend build before pushing.
 - **Account deletion** (`DELETE /api/me`) needs the password and removes the user's `users`, `entries`, `mcp_tokens` and `ai_usage` records. A wrong password is 403, not 401, because the frontend treats 401 as "refresh the token". Any new per-user collection must be added to `delete_user_data` (currently users, entries, mcp_tokens, ai_usage, password_resets).
 - **Password reset:** `/api/auth/forgot-password` always returns the same message (no "this email exists" leak). Only a SHA-256 hash of the link token is stored; links expire in 30 min, work once, and a successful reset invalidates other links. Tokens carry `iat`; `/api/auth/refresh` rejects refresh tokens issued before `users.password_changed_at` (access tokens still last up to 30 min). Emails send via Gmail because Resend needs a verified domain to email anyone but the account owner.
 - **Daily reminders:** opt-in (`PUT /api/me/reminders`, stored on the user doc as `reminders: {enabled, timezone}` plus `last_reminded_on`). Vercel Cron calls `GET /api/cron/reminders` once a day at 14:30 UTC (8 PM IST; Hobby plan allows one run a day, timing within the hour) with `Authorization: Bearer $CRON_SECRET`. A user is emailed only if they have no entry for *today in their time zone* and weren't already reminded today; a failed send is retried next run. Each email has a one-click unsubscribe link (JWT `type: "unsubscribe"`, 1 year) and a `List-Unsubscribe` header.
+- **Voice check-in:** uses the browser's Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`); the button is hidden where it isn't supported. Parsing is plain rules in `voiceParse.js` (English, number words, "and a half"), never auto-saves, and puts the transcript in notes. No audio reaches our server.
 - **PWA:** the service worker caches the built app only (fonts are bundled via @fontsource, no Google Fonts). Don't add API routes to its cache; journal data is private.
 - **Privacy policy** is `src/components/PrivacyPage.jsx`, served at `/privacy` (App.jsx checks the path; `frontend/vercel.json` rewrites routes to index.html). Operator: MAG Infosystems. Contact is set in one place, `CONTACT` at the top of PrivacyPage.jsx. **If you add a new kind of stored data or a new outside service, update the policy in the same PR.**
 - **Frontend style:** plain CSS in `src/index.css` with the tokens in `:root` (pine green, sunrise yellow, dusk indigo). Keep the app keyboard accessible and usable at phone width. `oxlint` warns about setState in effects; the existing data-loading effects accept that warning.
@@ -88,7 +90,7 @@ Keep this short and update it when a phase moves.
 - Added 2026-12-03: GitHub Actions CI, installable PWA, trends charts, account deletion, daily AI limit, privacy policy, self-hosted fonts.
 - Open item: `ANTHROPIC_API_KEY` was not yet set on `life-companion-api` as of 2026-12-01, so AI answers use the built-in fallback.
 - Added 2026-12-07: password reset by email (Gmail SMTP), Life Companion's own email address. Tested live 2026-12-09: email arrives in the inbox.
-- Added 2026-12-09: opt-in daily reminder emails (Vercel Cron).
-- Launch plan: posts in `docs/launch/` are rewritten as launch posts with the live link (2026-12-09). Remaining: add `ANTHROPIC_API_KEY`, check on a phone, take screenshots, post.
+- Added 2026-12-09: opt-in daily reminder emails (Vercel Cron); voice check-in.
+- Launch plan: posts in `docs/launch/` are rewritten as launch posts with the live link (2026-12-09). Remaining: check on a phone, take screenshots, post. The owner doesn't want to pay for API credits yet (2026-12-09), so AI uses the built-in fallback; a free Gemini tier was discussed as an option (privacy caveat: free-tier data may be used by Google).
 - Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. The launch checklist (privacy policy, account deletion, daily AI limit, password reset) is complete. If the owner gets a domain later, switch email to a domain sender (e.g. Resend) for better deliverability.
 - Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation beyond reminders (e.g. weekly summary email), phase 7 more testing, phase 8 production hardening.
