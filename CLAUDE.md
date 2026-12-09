@@ -89,6 +89,6 @@ Keep this short and update it when a phase moves.
 - Open item: `ANTHROPIC_API_KEY` was not yet set on `life-companion-api` as of 2026-12-01, so AI answers use the built-in fallback.
 - Added 2026-12-07: password reset by email (Gmail SMTP), Life Companion's own email address. Tested live 2026-12-09: email arrives in the inbox.
 - Added 2026-12-09: opt-in daily reminder emails (Vercel Cron).
-- Launch plan: next session add `ANTHROPIC_API_KEY`, check on a phone, then post the `docs/launch/` drafts.
+- Launch plan: posts in `docs/launch/` are rewritten as launch posts with the live link (2026-12-09). Remaining: add `ANTHROPIC_API_KEY`, check on a phone, take screenshots, post.
 - Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. The launch checklist (privacy policy, account deletion, daily AI limit, password reset) is complete. If the owner gets a domain later, switch email to a domain sender (e.g. Resend) for better deliverability.
 - Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation beyond reminders (e.g. weekly summary email), phase 7 more testing, phase 8 production hardening.
