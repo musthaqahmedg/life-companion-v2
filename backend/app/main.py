@@ -9,6 +9,7 @@ from app.auth import (
     create_refresh_token,
     current_user,
     decode_token,
+    decode_token_payload,
     hash_password,
     verify_password,
 )
@@ -28,7 +29,17 @@ from app.agent import answer_question
 from app.insights import compute_stats, generate_insight
 from app.limits import AI_DAILY_LIMIT, claim_ai_call, usage_today
 from app.mcp_server import MCPEndpoint, hash_token, mcp_lifespan, new_token
-from app.models import AskRequest, DeleteAccountRequest, EntryIn, MCPTokenCreate, RefreshRequest, User
+from app.models import (
+    AskRequest,
+    DeleteAccountRequest,
+    EntryIn,
+    ForgotPasswordRequest,
+    MCPTokenCreate,
+    RefreshRequest,
+    ResetPasswordRequest,
+    User,
+)
+from app.password_reset import complete_reset, request_reset
 
 MAX_MCP_TOKENS = 5
 
@@ -92,8 +103,27 @@ async def login(user: User):
 
 @app.post("/api/auth/refresh")
 async def refresh(body: RefreshRequest):
-    email = decode_token(body.refresh_token, "refresh")
+    payload = decode_token_payload(body.refresh_token, "refresh")
+    email = payload["sub"]
+    user = await get_user_by_email(email)
+    # deleted account, or a session started before the latest password reset
+    if not user or payload.get("iat", 0) < user.get("password_changed_at", 0):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expired. Please log in again.")
     return {"access_token": create_access_token(email), "token_type": "bearer"}
+
+
+@app.post("/api/auth/forgot-password")
+async def forgot_password(body: ForgotPasswordRequest):
+    """Email a reset link if the account exists. Same answer either way."""
+    await request_reset(body.email.strip().lower())
+    return {"message": "If an account exists for that email, we've sent a link to reset the password."}
+
+
+@app.post("/api/auth/reset-password")
+async def reset_password(body: ResetPasswordRequest):
+    if not await complete_reset(body.token, body.new_password):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "This reset link is invalid or has expired. Ask for a new one.")
+    return {"message": "Password changed. You can log in now."}
 
 
 @app.get("/api/me")

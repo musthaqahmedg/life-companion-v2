@@ -122,9 +122,38 @@ async def delete_user_data(user_email: str) -> dict:
     """Delete everything stored for this user. Returns how many records went from each collection."""
     db = get_db()
     removed = {}
-    for name in ("entries", "mcp_tokens", "ai_usage"):
+    for name in ("entries", "mcp_tokens", "ai_usage", "password_resets"):
         result = await db[name].delete_many({"user_email": user_email})
         removed[name] = result.deleted_count
     result = await db.users.delete_one({"email": user_email})
     removed["users"] = result.deleted_count
     return removed
+
+
+# ---------- password resets (only a hash of each link's token is stored) ----------
+
+async def save_password_reset(doc: dict) -> None:
+    await get_db().password_resets.insert_one(doc)
+
+
+async def count_recent_resets(user_email: str, since: float) -> int:
+    return await get_db().password_resets.count_documents({"user_email": user_email, "created_at": {"$gte": since}})
+
+
+async def use_password_reset(token_hash: str, now: float):
+    """Mark a valid, unused, unexpired reset as used and return it; None if there is no such reset.
+    Done in one atomic update so a link can't be used twice."""
+    return await get_db().password_resets.find_one_and_update(
+        {"token_hash": token_hash, "used": False, "expires_at": {"$gt": now}},
+        {"$set": {"used": True, "used_at": now}},
+    )
+
+
+async def set_password(user_email: str, password_hash: str, changed_at: float) -> None:
+    db = get_db()
+    await db.users.update_one(
+        {"email": user_email},
+        {"$set": {"password": password_hash, "password_changed_at": changed_at}},
+    )
+    # any other outstanding links for this user stop working
+    await db.password_resets.update_many({"user_email": user_email, "used": False}, {"$set": {"used": True}})

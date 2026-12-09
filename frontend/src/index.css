@@ -357,3 +357,9 @@ a.brand { text-decoration: none; }
 .policy h2 { font-size: 1.25rem; margin-top: 18px; }
 .policy ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .site-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 0.92rem; }
+
+/* ---------- password reset ---------- */
+.forgot-link { justify-self: start; margin-top: -8px; font-size: 0.92rem; }
+.back-link { justify-self: start; }
+.reset { max-width: 460px; margin: 0 auto; padding: 24px clamp(20px, 4vw, 48px) 80px; }
+.primary.as-button { display: inline-block; text-align: center; text-decoration: none; justify-self: start; }

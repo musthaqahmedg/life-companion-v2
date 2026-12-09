@@ -27,6 +27,7 @@ Captures daily life data and provides AI insights through REST API endpoints. Da
 ✅ **Trends**: mood, sleep and exercise charts over 30 or 90 days  
 ✅ **Installable app (PWA)**: add it to your phone's home screen; the app shell loads offline  
 ✅ **Delete my account**: removes the account and all its data, after re-entering the password  
+✅ **Forgot password**: one-time reset link by email (30 minutes), sent through Gmail  
 ✅ **Daily AI limit**: each user gets a set number of Claude answers per day (default 20), then built-in answers  
 ✅ Backend test suite (pytest, in-memory MongoDB) run automatically by **GitHub Actions** on every pull request
 
@@ -40,6 +41,8 @@ All `/api/entries`, `/api/insights` and `/api/ask` routes need `Authorization: B
 | POST | `/api/auth/signup` | Create an account, returns access and refresh tokens |
 | POST | `/api/auth/login` | Log in, returns access and refresh tokens |
 | POST | `/api/auth/refresh` | Swap a refresh token for a new access token |
+| POST | `/api/auth/forgot-password` | Email a password reset link (same reply whether or not the email exists) |
+| POST | `/api/auth/reset-password` | Set a new password with the link's token |
 | GET | `/api/me` | The logged-in user's email and today's AI usage |
 | DELETE | `/api/me` | Delete the account and all its data (body: `{"password": "..."}`) |
 | GET | `/api/entries` | Your check-ins (newest first) plus summary stats |
@@ -176,7 +179,7 @@ React (Vercel) ──HTTPS + Bearer token──▶ FastAPI (Vercel Functions)
 **Phase 8: Production hardening** (in progress)
 - Account deletion and a daily AI limit ✅
 - Privacy policy at `/privacy` ✅
-- Still to do: password reset
+- Password reset by email ✅
 - Docker containerization
 - Cloud deployment (GCP/Azure)
 - Production setup
@@ -215,6 +218,9 @@ SECRET_KEY=a-long-random-string-for-signing-jwts
 ANTHROPIC_API_KEY=sk-ant-...        # optional: enables Claude reflections
 CLAUDE_MODEL=claude-haiku-5-5        # optional
 AI_DAILY_LIMIT=20                    # optional: Claude answers per user per day
+GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx  # App Password of the sending Gmail (password reset emails)
+GMAIL_ADDRESS=lifecompanion.maginfosystems@gmail.com  # optional
+FRONTEND_URL=https://life-companion-web.vercel.app    # optional: where email links point
 ```
 
 Frontend (`frontend/.env` locally, or Vercel project settings):
