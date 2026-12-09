@@ -368,3 +368,8 @@ a.brand { text-decoration: none; }
 .reminder-row { display: grid; gap: 4px; }
 .switch { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; max-width: 60ch; }
 .switch input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--pine); flex: none; }
+
+/* ---------- voice check-in ---------- */
+.voice { display: grid; gap: 6px; justify-items: start; }
+.voice-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; }
+.voice-btn.is-listening { background: var(--pine); color: #fff; animation: breathe 1.4s ease-in-out infinite; }
