@@ -1,53 +1,63 @@
-# X (Twitter) thread
+# X (Twitter) thread — launch
 
-Five posts, each under 280 characters. Attach the Ask box screenshot to post 1 and the mood ribbon screenshot to post 2.
+Six posts, each under 280 characters. Attach screenshots: post 1 the dashboard (mood ribbon), post 2 an Ask answer, post 4 the trends chart.
 
 ---
 
 **1/**
 
-I'm building Life Companion: a 1-minute daily check-in for mood, sleep and exercise.
+Life Companion is live 🎉
 
-This week I gave it an AI agent that answers questions about *your own* data.
+A 1-minute daily check-in for mood, sleep and exercise, with an AI that answers questions about *your own* data.
 
-Here's how it works 🧵
+Free. Works on your phone. No ads.
+
+👉 https://life-companion-web.vercel.app
+
+How it works 🧵
 
 ---
 
 **2/**
 
-Ask "does sleep affect my mood?" and Claude doesn't guess. It calls small tools on your check-ins:
-
-• compare days above/below a threshold
-• correlate two habits
-• search your notes
-
-Then it answers with your real numbers.
+Ask "does sleep affect my mood?" and Claude doesn't guess. It runs small tools on your check-ins (compare days, correlate habits, search notes) and answers with your real numbers.
 
 ---
 
 **3/**
 
-The key design choice: the tools are locked to the logged-in user on the server.
+Privacy was the first design rule:
 
-The AI never chooses whose data to read, and every tool is read-only. Safer AND more accurate than dumping everything into a prompt.
+• the AI only ever sees the logged-in person's data
+• no ads, no trackers
+• delete your account and everything goes, instantly
+• plain-English privacy page
 
 ---
 
 **4/**
 
-Then I turned it into an MCP server.
+Other bits:
 
-Make a key in the app, run one command, and Claude Code can read your journal. Keys are hashed, revocable and read-only.
+• mood ribbon + 30/90-day trends
+• optional 8 PM reminder if you haven't checked in
+• install it to your home screen (PWA)
+• connect it to Claude Code via MCP
 
 ---
 
 **5/**
 
-Stack: FastAPI, React, MongoDB, Claude, MCP Python SDK v2. All on Vercel.
+Stack: FastAPI, React, MongoDB, Claude API, MCP Python SDK. Hosted free on Vercel, tests run on every PR with GitHub Actions.
 
-Still in testing, public launch soon.
+Built by one person, from a phone a lot of the time.
 
-What would you ask your own mood data? 👇
+---
 
-#buildinpublic
+**6/**
+
+I'd love feedback from real users. What would make you come back every day?
+
+https://life-companion-web.vercel.app
+
+#buildinpublic #indiehackers
