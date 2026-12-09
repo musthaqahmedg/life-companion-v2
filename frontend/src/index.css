@@ -11,6 +11,11 @@
   --dusk: #4b4e8c;
   --sunrise: #f2b544;
   --sunrise-deep: #d99a2b;
+  --on-pine: #ffffff;
+  --line-strong: #b7c4c0;
+  --danger-wash: #fbf3f3;
+  --danger-line: #e6c4c4;
+  color-scheme: light;
 
   --display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
@@ -48,7 +53,7 @@ input, textarea {
   border: 1.5px solid var(--line);
   border-radius: var(--r-sm);
 }
-input:hover, textarea:hover { border-color: #b7c4c0; }
+input:hover, textarea:hover { border-color: var(--line-strong); }
 input:focus, textarea:focus { border-color: var(--pine); outline: none; box-shadow: 0 0 0 3px var(--pine-wash); }
 textarea { resize: vertical; min-height: 84px; }
 
@@ -59,7 +64,7 @@ textarea { resize: vertical; min-height: 84px; }
   cursor: pointer;
   border: 1.5px solid var(--pine);
 }
-.primary { background: var(--pine); color: #fff; }
+.primary { background: var(--pine); color: var(--on-pine); }
 .primary:hover:not(:disabled) { background: var(--pine-deep); border-color: var(--pine-deep); }
 .secondary { background: transparent; color: var(--pine); }
 .secondary:hover:not(:disabled) { background: var(--pine-wash); }
@@ -264,7 +269,7 @@ textarea { resize: vertical; min-height: 84px; }
 }
 .turn { display: grid; gap: 4px; max-width: 85%; padding: 12px 16px; border-radius: var(--r-md); }
 .turn p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.turn-user { justify-self: end; background: var(--pine); color: #fff; }
+.turn-user { justify-self: end; background: var(--pine); color: var(--on-pine); }
 .turn-assistant { justify-self: start; background: var(--pine-wash); }
 .ask-form { display: flex; gap: 10px; }
 .ask-form input { flex: 1; min-width: 0; }
@@ -344,10 +349,10 @@ textarea { resize: vertical; min-height: 84px; }
 .account-facts dt { font-size: 0.88rem; color: var(--ink-soft); }
 .account-facts dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
 .account > .link { justify-self: start; }
-.danger-zone { display: grid; gap: 14px; max-width: 520px; padding: 18px; border: 1.5px solid #e6c4c4; border-radius: var(--r-md); background: #fbf3f3; }
+.danger-zone { display: grid; gap: 14px; max-width: 520px; padding: 18px; border: 1.5px solid var(--danger-line); border-radius: var(--r-md); background: var(--danger-wash); }
 .danger-zone .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .primary.danger-btn { background: var(--danger); border-color: var(--danger); }
-.primary.danger-btn:hover:not(:disabled) { background: #872f2f; border-color: #872f2f; }
+.primary.danger-btn:hover:not(:disabled) { background: var(--danger); border-color: var(--danger); filter: brightness(0.9); }
 
 /* ---------- privacy page + footer ---------- */
 a { color: var(--pine); text-underline-offset: 3px; }
@@ -372,4 +377,30 @@ a.brand { text-decoration: none; }
 /* ---------- voice check-in ---------- */
 .voice { display: grid; gap: 6px; justify-items: start; }
 .voice-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; }
-.voice-btn.is-listening { background: var(--pine); color: #fff; animation: breathe 1.4s ease-in-out infinite; }
+.voice-btn.is-listening { background: var(--pine); color: var(--on-pine); animation: breathe 1.4s ease-in-out infinite; }
+
+/* ---------- dark mode: follows the phone or computer setting ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --mist: #0f1715;
+    --surface: #17211f;
+    --ink: #e4ece9;
+    --ink-soft: #9fb1ac;
+    --line: #2a3936;
+    --line-strong: #3d504c;
+    --pine: #6cc2a9;
+    --pine-deep: #8fd6c0;
+    --pine-wash: #1b2d29;
+    --on-pine: #0c1513;
+    --danger: #f08b8b;
+    --danger-wash: #2a1a1b;
+    --danger-line: #5b3033;
+    --dusk: #a5a9ec;
+    --sunrise: #f5c35e;
+    --sunrise-deep: #e8a93c;
+  }
+  .tabs button.is-active { box-shadow: 0 1px 2px rgb(0 0 0 / 0.5); }
+  .insight-try { border-top-color: rgb(108 194 169 / 0.25); }
+  .ribbon-day.is-selected > button { box-shadow: 0 0 0 2px var(--mist), 0 0 0 4px var(--ink); }
+}
