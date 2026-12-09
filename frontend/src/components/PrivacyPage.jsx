@@ -1,7 +1,7 @@
 // Plain-language privacy policy. Keep it in sync with what the app actually does:
 // if you add a new kind of stored data or a new outside service, update this page.
 
-const UPDATED = '7 December 2026'
+const UPDATED = '9 December 2026'
 // Life Companion's own address (the parent company uses maginfosystems@gmail.com).
 const CONTACT = 'lifecompanion.maginfosystems@gmail.com'
 
@@ -28,6 +28,7 @@ export default function PrivacyPage() {
           <li><strong>Your check-ins:</strong> the date, mood, sleep, exercise and any notes you write.</li>
           <li><strong>Claude connection tokens</strong>, if you create any: only a scrambled version (SHA-256 hash), a name you choose and the last 4 characters.</li>
           <li><strong>AI usage:</strong> a count of how many AI answers you used each day, to apply the daily limit.</li>
+          <li><strong>Reminder settings</strong>, if you turn on daily reminders: on or off, your time zone, and the last day we reminded you.</li>
           <li><strong>Password reset links</strong>, if you ask for one: a scrambled version of the link's code, when it was made and whether it was used. Each link expires after 30 minutes.</li>
         </ul>
         <p>We don't collect your name, phone number, location or payment details.</p>
@@ -47,7 +48,8 @@ export default function PrivacyPage() {
 
         <h2>Emails</h2>
         <p>
-          We only email you when you ask to reset your password. These emails are sent from
+          We only email you when you ask to reset your password, or once a day if you turn on check-in
+          reminders (off unless you choose it; every reminder has a one-click link to turn them off). These emails are sent from
           {' '}<strong>{CONTACT}</strong> through <strong>Gmail</strong> (Google), so Google handles the message on the way to you.
           We don't send newsletters or marketing.
         </p>

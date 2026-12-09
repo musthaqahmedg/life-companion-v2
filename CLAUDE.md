@@ -30,6 +30,7 @@ backend/            FastAPI app (deployed as Vercel project life-companion-api)
   app/limits.py     daily cap on Claude calls per user (AI_DAILY_LIMIT, default 20)
   app/password_reset.py  forgot/reset password: one-time hashed links, 30 min, max 3 per hour
   app/mailer.py     sends email via Gmail SMTP + App Password (no domain needed)
+  app/reminders.py  daily check-in reminder emails, run by Vercel Cron (backend/vercel.json)
   app/models.py     Pydantic request models
   tests/            pytest with an in-memory MongoDB (mongomock-motor)
 frontend/           React 19 + Vite (deployed as Vercel project life-companion-web)
@@ -66,6 +67,7 @@ Run the backend tests and the frontend build before pushing.
 - **Daily AI limit:** `/api/insights` and `/api/ask` call `claim_ai_call` only when Claude would actually be used (`claude_ready()`); over the limit they return the built-in answer with `limit_reached: true` and a `note`. MCP tools don't call Claude, so they aren't limited.
 - **Account deletion** (`DELETE /api/me`) needs the password and removes the user's `users`, `entries`, `mcp_tokens` and `ai_usage` records. A wrong password is 403, not 401, because the frontend treats 401 as "refresh the token". Any new per-user collection must be added to `delete_user_data` (currently users, entries, mcp_tokens, ai_usage, password_resets).
 - **Password reset:** `/api/auth/forgot-password` always returns the same message (no "this email exists" leak). Only a SHA-256 hash of the link token is stored; links expire in 30 min, work once, and a successful reset invalidates other links. Tokens carry `iat`; `/api/auth/refresh` rejects refresh tokens issued before `users.password_changed_at` (access tokens still last up to 30 min). Emails send via Gmail because Resend needs a verified domain to email anyone but the account owner.
+- **Daily reminders:** opt-in (`PUT /api/me/reminders`, stored on the user doc as `reminders: {enabled, timezone}` plus `last_reminded_on`). Vercel Cron calls `GET /api/cron/reminders` once a day at 14:30 UTC (8 PM IST; Hobby plan allows one run a day, timing within the hour) with `Authorization: Bearer $CRON_SECRET`. A user is emailed only if they have no entry for *today in their time zone* and weren't already reminded today; a failed send is retried next run. Each email has a one-click unsubscribe link (JWT `type: "unsubscribe"`, 1 year) and a `List-Unsubscribe` header.
 - **PWA:** the service worker caches the built app only (fonts are bundled via @fontsource, no Google Fonts). Don't add API routes to its cache; journal data is private.
 - **Privacy policy** is `src/components/PrivacyPage.jsx`, served at `/privacy` (App.jsx checks the path; `frontend/vercel.json` rewrites routes to index.html). Operator: MAG Infosystems. Contact is set in one place, `CONTACT` at the top of PrivacyPage.jsx. **If you add a new kind of stored data or a new outside service, update the policy in the same PR.**
 - **Frontend style:** plain CSS in `src/index.css` with the tokens in `:root` (pine green, sunrise yellow, dusk indigo). Keep the app keyboard accessible and usable at phone width. `oxlint` warns about setState in effects; the existing data-loading effects accept that warning.
@@ -73,7 +75,7 @@ Run the backend tests and the frontend build before pushing.
 ## Deployment (Vercel)
 
 - Merging to `main` deploys both Vercel projects automatically; other branches get preview deployments.
-- `life-companion-api` env vars: `MONGO_URL` (production only), `SECRET_KEY`, `GMAIL_APP_PASSWORD` (App Password of lifecompanion.maginfosystems@gmail.com, set 2026-12-07), and optionally `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `AI_DAILY_LIMIT`, `GMAIL_ADDRESS`, `FRONTEND_URL`. After changing env vars, redeploy for them to take effect.
+- `life-companion-api` env vars: `MONGO_URL` (production only), `SECRET_KEY`, `GMAIL_APP_PASSWORD` (App Password of lifecompanion.maginfosystems@gmail.com, set 2026-12-07), `CRON_SECRET` (set 2026-12-09), and optionally `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `AI_DAILY_LIMIT`, `GMAIL_ADDRESS`, `FRONTEND_URL`, `API_URL`. After changing env vars, redeploy for them to take effect.
 - `life-companion-web` env var: `VITE_API_URL`.
 - The cloud sandbox's network may block `*.vercel.app`. Use the Vercel connector (deployments, runtime logs, env var names, fetching URLs) to check the live site instead. Never decrypt or print env var values.
 
@@ -85,6 +87,8 @@ Keep this short and update it when a phase moves.
 - Phase 6 (Agentic AI) in progress: the Ask agent and the MCP server are merged and live.
 - Added 2026-12-03: GitHub Actions CI, installable PWA, trends charts, account deletion, daily AI limit, privacy policy, self-hosted fonts.
 - Open item: `ANTHROPIC_API_KEY` was not yet set on `life-companion-api` as of 2026-12-01, so AI answers use the built-in fallback.
-- Added 2026-12-07: password reset by email (Gmail SMTP), Life Companion's own email address.
+- Added 2026-12-07: password reset by email (Gmail SMTP), Life Companion's own email address. Tested live 2026-12-09: email arrives in the inbox.
+- Added 2026-12-09: opt-in daily reminder emails (Vercel Cron).
+- Launch plan: next session add `ANTHROPIC_API_KEY`, check on a phone, then post the `docs/launch/` drafts.
 - Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. The launch checklist (privacy policy, account deletion, daily AI limit, password reset) is complete. If the owner gets a domain later, switch email to a domain sender (e.g. Resend) for better deliverability.
-- Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation (reminders, scheduled jobs), phase 7 more testing, phase 8 production hardening.
+- Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation beyond reminders (e.g. weekly summary email), phase 7 more testing, phase 8 production hardening.

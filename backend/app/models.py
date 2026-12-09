@@ -50,3 +50,8 @@ class ForgotPasswordRequest(BaseModel):
 class ResetPasswordRequest(BaseModel):
     token: str = Field(..., min_length=20, max_length=200)
     new_password: str = Field(..., min_length=8, max_length=72)
+
+
+class ReminderSettings(BaseModel):
+    enabled: bool
+    timezone: str = Field("Asia/Kolkata", min_length=1, max_length=64)  # IANA name, e.g. "Asia/Kolkata"

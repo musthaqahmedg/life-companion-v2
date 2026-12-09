@@ -157,3 +157,29 @@ async def set_password(user_email: str, password_hash: str, changed_at: float) -
     )
     # any other outstanding links for this user stop working
     await db.password_resets.update_many({"user_email": user_email, "used": False}, {"$set": {"used": True}})
+
+
+# ---------- daily reminders (settings live on the user document) ----------
+
+async def set_reminder_settings(user_email: str, enabled: bool, timezone_name: str) -> None:
+    await get_db().users.update_one(
+        {"email": user_email},
+        {"$set": {"reminders": {"enabled": enabled, "timezone": timezone_name}}},
+    )
+
+
+async def users_with_reminders() -> list[dict]:
+    cursor = get_db().users.find({"reminders.enabled": True}, {"email": 1, "reminders": 1, "last_reminded_on": 1})
+    return await cursor.to_list(length=None)
+
+
+async def has_entry_on(user_email: str, date: str) -> bool:
+    return await get_db().entries.count_documents({"user_email": user_email, "date": date}, limit=1) > 0
+
+
+async def mark_reminded(user_email: str, date: str) -> None:
+    await get_db().users.update_one({"email": user_email}, {"$set": {"last_reminded_on": date}})
+
+
+async def disable_reminders(user_email: str) -> None:
+    await get_db().users.update_one({"email": user_email}, {"$set": {"reminders.enabled": False}})

@@ -1,17 +1,38 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 
-// Account details, today's AI usage, and permanent account deletion.
+// The daily reminder job runs at 14:30 UTC (backend/vercel.json). Show that in the person's own time.
+const REMINDER_TIME = new Date(Date.UTC(2026, 0, 1, 14, 30)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+
+// Account details, today's AI usage, daily reminders, and permanent account deletion.
 export default function AccountPanel({ onDeleted }) {
   const [usage, setUsage] = useState(null)
+  const [reminders, setReminders] = useState(null)
+  const [reminderMsg, setReminderMsg] = useState('')
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    api.me().then((me) => setUsage(me.ai_usage)).catch(() => {})
+    api.me().then((me) => {
+      setUsage(me.ai_usage)
+      setReminders(me.reminders)
+    }).catch(() => {})
   }, [])
+
+  async function toggleReminders(e) {
+    const enabled = e.target.checked
+    setReminderMsg('')
+    try {
+      const res = await api.setReminders(enabled, browserTimezone())
+      setReminders(res.reminders)
+      setReminderMsg(enabled ? 'Reminders on.' : 'Reminders off.')
+    } catch (err) {
+      setReminderMsg(err.message)
+    }
+  }
 
   async function remove(e) {
     e.preventDefault()
@@ -34,12 +55,22 @@ export default function AccountPanel({ onDeleted }) {
         {usage && <div><dt>AI answers today</dt><dd>{usage.used} of {usage.limit}</dd></div>}
       </dl>
 
+      {reminders && (
+        <div className="reminder-row">
+          <label className="switch">
+            <input type="checkbox" checked={reminders.enabled} onChange={toggleReminders} />
+            <span>Email me a reminder around {REMINDER_TIME} if I haven't checked in that day</span>
+          </label>
+          {reminderMsg && <p className="fine" role="status">{reminderMsg}</p>}
+        </div>
+      )}
+
       {!open ? (
         <button type="button" className="link danger" onClick={() => setOpen(true)}>Delete my account</button>
       ) : (
         <form className="danger-zone" onSubmit={remove}>
           <p>
-            This permanently deletes your account, all your check-ins and any Claude connection tokens.
+            This permanently deletes your account, all your check-ins, reminder settings and any Claude connection tokens.
             It can't be undone.
           </p>
           <label className="field">

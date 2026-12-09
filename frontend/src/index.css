@@ -363,3 +363,8 @@ a.brand { text-decoration: none; }
 .back-link { justify-self: start; }
 .reset { max-width: 460px; margin: 0 auto; padding: 24px clamp(20px, 4vw, 48px) 80px; }
 .primary.as-button { display: inline-block; text-align: center; text-decoration: none; justify-self: start; }
+
+/* ---------- reminders ---------- */
+.reminder-row { display: grid; gap: 4px; }
+.switch { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; max-width: 60ch; }
+.switch input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--pine); flex: none; }

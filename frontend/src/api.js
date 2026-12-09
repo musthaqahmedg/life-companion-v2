@@ -100,6 +100,7 @@ export const api = {
   createMcpToken: (name) => authed('/api/mcp/tokens', { method: 'POST', body: { name } }),
   revokeMcpToken: (id) => authed(`/api/mcp/tokens/${id}`, { method: 'DELETE' }),
   me: () => authed('/api/me'),
+  setReminders: (enabled, timezone) => authed('/api/me/reminders', { method: 'PUT', body: { enabled, timezone } }),
   async deleteAccount(password) {
     await authed('/api/me', { method: 'DELETE', body: { password } })
     store.clear()
