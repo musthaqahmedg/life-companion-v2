@@ -28,11 +28,13 @@ def email_configured() -> bool:
     return bool(GMAIL_APP_PASSWORD)
 
 
-def _send_sync(to: str, subject: str, text: str, html: str) -> None:
+def _send_sync(to: str, subject: str, text: str, html: str, headers: dict | None = None) -> None:
     msg = EmailMessage()
     msg["From"] = formataddr((SENDER_NAME, GMAIL_ADDRESS))
     msg["To"] = to
     msg["Subject"] = subject
+    for name, value in (headers or {}).items():
+        msg[name] = value
     msg.set_content(text)
     msg.add_alternative(html, subtype="html")
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=15) as smtp:
@@ -40,13 +42,13 @@ def _send_sync(to: str, subject: str, text: str, html: str) -> None:
         smtp.send_message(msg)
 
 
-async def send_email(to: str, subject: str, text: str, html: str) -> bool:
+async def send_email(to: str, subject: str, text: str, html: str, headers: dict | None = None) -> bool:
     """Send one email. Returns False (and logs) instead of raising, so callers never crash."""
     if not email_configured():
         print("Email not sent: GMAIL_APP_PASSWORD is not set")
         return False
     try:
-        await asyncio.to_thread(_send_sync, to, subject, text, html)
+        await asyncio.to_thread(_send_sync, to, subject, text, html, headers)
         return True
     except Exception as exc:  # network, auth or provider errors
         print(f"Email to {to} failed: {exc!r}")
@@ -66,5 +68,22 @@ def reset_email(link: str, minutes: int) -> tuple[str, str, str]:
   <p><a href="{link}" style="display:inline-block;background:#2f6f62;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:700">Choose a new password</a></p>
   <p style="color:#4f605d;font-size:14px">The link works once, for {minutes} minutes. If the button doesn't work, copy this link:<br>{link}</p>
   <p style="color:#4f605d;font-size:14px">If this wasn't you, ignore this email. Your password stays the same.</p>
+</div>"""
+    return subject, text, html
+
+
+def reminder_email(app_link: str, unsubscribe_link: str) -> tuple[str, str, str]:
+    subject = "A minute for today's check-in?"
+    text = (
+        "You haven't logged today's check-in on Life Companion yet.\n\n"
+        f"It takes about a minute: {app_link}\n\n"
+        f"Don't want these reminders? Turn them off: {unsubscribe_link}\n"
+    )
+    html = f"""\
+<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#1d2b2a;max-width:480px">
+  <p>You haven't logged today's check-in on <strong>Life Companion</strong> yet. It takes about a minute.</p>
+  <p><a href="{app_link}" style="display:inline-block;background:#2f6f62;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:700">Check in now</a></p>
+  <p style="color:#4f605d;font-size:13px">You're getting this because you turned on daily reminders.
+  <a href="{unsubscribe_link}" style="color:#4f605d">Turn them off</a>.</p>
 </div>"""
     return subject, text, html

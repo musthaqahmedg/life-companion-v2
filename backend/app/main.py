@@ -1,7 +1,10 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import Depends, FastAPI, HTTPException, status
+import os
+
+from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth import (
@@ -16,6 +19,7 @@ from app.auth import (
 from app.database import (
     delete_entry,
     delete_user_data,
+    set_reminder_settings,
     delete_mcp_token,
     get_user_by_email,
     list_entries,
@@ -35,11 +39,13 @@ from app.models import (
     EntryIn,
     ForgotPasswordRequest,
     MCPTokenCreate,
+    ReminderSettings,
     RefreshRequest,
     ResetPasswordRequest,
     User,
 )
 from app.password_reset import complete_reset, request_reset
+from app.reminders import run_reminders, unsubscribe, valid_timezone
 
 MAX_MCP_TOKENS = 5
 
@@ -128,7 +134,41 @@ async def reset_password(body: ResetPasswordRequest):
 
 @app.get("/api/me")
 async def me(email: str = Depends(current_user)):
-    return {"email": email, "ai_usage": await usage_today(email)}
+    user = await get_user_by_email(email) or {}
+    reminders = user.get("reminders") or {"enabled": False, "timezone": None}
+    return {"email": email, "ai_usage": await usage_today(email), "reminders": reminders}
+
+
+@app.put("/api/me/reminders")
+async def update_reminders(body: ReminderSettings, email: str = Depends(current_user)):
+    if not valid_timezone(body.timezone):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Unknown time zone")
+    await set_reminder_settings(email, body.enabled, body.timezone)
+    return {"reminders": {"enabled": body.enabled, "timezone": body.timezone}}
+
+
+@app.get("/api/cron/reminders", include_in_schema=False)
+async def cron_reminders(request: Request):
+    """Called once a day by Vercel Cron, which sends `Authorization: Bearer $CRON_SECRET`."""
+    secret = os.getenv("CRON_SECRET")
+    if not secret or request.headers.get("authorization") != f"Bearer {secret}":
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Unauthorized")
+    return await run_reminders()
+
+
+@app.get("/api/reminders/unsubscribe", response_class=HTMLResponse, include_in_schema=False)
+async def reminders_unsubscribe(token: str = ""):
+    ok = await unsubscribe(token)
+    message = ("Daily reminders are off. You can turn them back on in Account in the app."
+               if ok else "This link isn't valid anymore. You can turn reminders off in Account in the app.")
+    return HTMLResponse(
+        "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
+        "<title>Life Companion</title><body style='font-family:system-ui,sans-serif;max-width:480px;"
+        "margin:15vh auto;padding:0 20px;color:#1d2b2a'>"
+        f"<h1 style='font-size:1.4rem'>Life Companion</h1><p>{message}</p>"
+        "<p><a href='https://life-companion-web.vercel.app' style='color:#2f6f62'>Open the app</a></p></body>",
+        status_code=200 if ok else 400,
+    )
 
 
 @app.delete("/api/me")
