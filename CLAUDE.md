@@ -72,7 +72,7 @@ Run the backend tests and the frontend build before pushing.
 - **Voice check-in:** uses the browser's Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`); the button is hidden where it isn't supported. Parsing is plain rules in `voiceParse.js` (English, number words, "and a half"), never auto-saves, and puts the transcript in notes. No audio reaches our server.
 - **PWA:** the service worker caches the built app only (fonts are bundled via @fontsource, no Google Fonts). Don't add API routes to its cache; journal data is private.
 - **Privacy policy** is `src/components/PrivacyPage.jsx`, served at `/privacy` (App.jsx checks the path; `frontend/vercel.json` rewrites routes to index.html). Operator: MAG Infosystems. Contact is set in one place, `CONTACT` at the top of PrivacyPage.jsx. **If you add a new kind of stored data or a new outside service, update the policy in the same PR.**
-- **Frontend style:** plain CSS in `src/index.css` with the tokens in `:root` (pine green, sunrise yellow, dusk indigo). Keep the app keyboard accessible and usable at phone width. `oxlint` warns about setState in effects; the existing data-loading effects accept that warning.
+- **Frontend style:** plain CSS in `src/index.css` with the tokens in `:root` (pine green, sunrise yellow, dusk indigo). **Dark mode** follows the device setting via a `prefers-color-scheme: dark` block that overrides the same tokens; use the variables (e.g. `--on-pine` for text on pine buttons), never hard-coded colours, so both themes keep working. Keep the app keyboard accessible and usable at phone width. `oxlint` warns about setState in effects; the existing data-loading effects accept that warning.
 
 ## Deployment (Vercel)
 
@@ -90,7 +90,7 @@ Keep this short and update it when a phase moves.
 - Added 2026-12-03: GitHub Actions CI, installable PWA, trends charts, account deletion, daily AI limit, privacy policy, self-hosted fonts.
 - Open item: `ANTHROPIC_API_KEY` was not yet set on `life-companion-api` as of 2026-12-01, so AI answers use the built-in fallback.
 - Added 2026-12-07: password reset by email (Gmail SMTP), Life Companion's own email address. Tested live 2026-12-09: email arrives in the inbox.
-- Added 2026-12-09: opt-in daily reminder emails (Vercel Cron); voice check-in.
+- Added 2026-12-09: opt-in daily reminder emails (Vercel Cron); voice check-in, dark mode.
 - Launch plan: posts in `docs/launch/` are rewritten as launch posts with the live link (2026-12-09). Remaining: check on a phone, take screenshots, post. The owner doesn't want to pay for API credits yet (2026-12-09), so AI uses the built-in fallback; a free Gemini tier was discussed as an option (privacy caveat: free-tier data may be used by Google).
 - Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. The launch checklist (privacy policy, account deletion, daily AI limit, password reset) is complete. If the owner gets a domain later, switch email to a domain sender (e.g. Resend) for better deliverability.
 - Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation beyond reminders (e.g. weekly summary email), phase 7 more testing, phase 8 production hardening.
