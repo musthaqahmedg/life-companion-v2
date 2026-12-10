@@ -122,7 +122,7 @@ async def delete_user_data(user_email: str) -> dict:
     """Delete everything stored for this user. Returns how many records went from each collection."""
     db = get_db()
     removed = {}
-    for name in ("entries", "mcp_tokens", "ai_usage", "password_resets"):
+    for name in ("entries", "mcp_tokens", "ai_usage", "password_resets", "login_failures"):
         result = await db[name].delete_many({"user_email": user_email})
         removed[name] = result.deleted_count
     result = await db.users.delete_one({"email": user_email})
@@ -183,3 +183,36 @@ async def mark_reminded(user_email: str, date: str) -> None:
 
 async def disable_reminders(user_email: str) -> None:
     await get_db().users.update_one({"email": user_email}, {"$set": {"reminders.enabled": False}})
+
+
+# ---------- failed logins (for brute-force protection) ----------
+
+async def record_failed_login(user_email: str, at: float) -> None:
+    await get_db().login_failures.insert_one({"user_email": user_email, "at": at})
+
+
+async def count_failed_logins(user_email: str, since: float) -> int:
+    return await get_db().login_failures.count_documents({"user_email": user_email, "at": {"$gte": since}})
+
+
+async def clear_failed_logins(user_email: str) -> None:
+    await get_db().login_failures.delete_many({"user_email": user_email})
+
+
+# ---------- indexes ----------
+
+async def ensure_indexes() -> None:
+    """Database rules and lookups. Safe to run on every start; failures are logged, never fatal."""
+    db = get_db()
+    specs = [
+        (db.users, [("email", 1)], {"unique": True}),               # one account per email
+        (db.entries, [("user_email", 1), ("date", -1)], {"unique": True}),  # one check-in per day
+        (db.password_resets, [("token_hash", 1)], {}),
+        (db.login_failures, [("user_email", 1), ("at", -1)], {}),
+        (db.ai_usage, [("user_email", 1), ("day", 1)], {"unique": True}),
+    ]
+    for collection, keys, opts in specs:
+        try:
+            await collection.create_index(keys, **opts)
+        except Exception as exc:  # e.g. existing duplicates block a unique index
+            print(f"Index on {collection.name} {keys} not created: {exc!r}")

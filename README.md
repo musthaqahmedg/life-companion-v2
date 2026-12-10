@@ -22,7 +22,7 @@ Captures daily life data and provides AI insights through REST API endpoints. Da
 ✅ **MCP server**: connect Claude Code (or any MCP client) to your journal with a revocable, read-only access token  
 ✅ Signup and login with JWT access and refresh tokens (auto-refresh in the browser)  
 ✅ Every entry is private to the logged-in user  
-✅ Passwords hashed with bcrypt  
+✅ Passwords hashed with bcrypt; login locks for 15 minutes after 5 wrong passwords  
 ✅ Responsive React UI, keyboard accessible, no pop-ups  
 ✅ **Trends**: mood, sleep and exercise charts over 30 or 90 days  
 ✅ **Installable app (PWA)**: add it to your phone's home screen; the app shell loads offline  
@@ -254,9 +254,9 @@ frontend/src/
 └── components/       (AuthScreen, Dashboard, CheckInForm, MoodRibbon, InsightPanel, AskPanel, ConnectClaude, History)
 ```
 
-## Privacy
+## Privacy and terms
 
-See the [privacy policy](https://life-companion-web.vercel.app/privacy). Life Companion is run by MAG Infosystems.
+See the [privacy policy](https://life-companion-web.vercel.app/privacy) and [terms of use](https://life-companion-web.vercel.app/terms). Life Companion is not medical advice; in India, Tele-MANAS (14416) offers free 24/7 mental health support. Life Companion is run by MAG Infosystems.
 
 ## Author
 

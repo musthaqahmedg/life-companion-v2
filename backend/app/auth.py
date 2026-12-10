@@ -10,7 +10,12 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 load_dotenv()
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret-change-me")
+SECRET_KEY = os.getenv("SECRET_KEY") or ""
+if not SECRET_KEY:
+    if os.getenv("VERCEL"):
+        # Never run a deployed app with a guessable signing key: anyone could forge logins.
+        raise RuntimeError("SECRET_KEY must be set on the server")
+    SECRET_KEY = "dev-only-secret-change-me"  # local development and tests only
 ALGORITHM = "HS256"
 ACCESS_TOKEN_MINUTES = 30
 REFRESH_TOKEN_DAYS = 7

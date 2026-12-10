@@ -99,8 +99,10 @@ export default function AuthScreen({ onAuthed }) {
         </form>
 
         <p className="fine">
-          {isLogin ? '' : 'By creating an account you agree to how we handle your data. '}
+          {isLogin ? '' : 'By creating an account you agree to the '}
+          {!isLogin && <><a href="/terms">Terms of use</a> and </>}
           <a href="/privacy">Privacy policy</a>
+          {isLogin && <> · <a href="/terms">Terms of use</a></>}
         </p>
       </section>
       )}
