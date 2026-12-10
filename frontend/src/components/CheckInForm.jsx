@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import VoiceCheckIn from './VoiceCheckIn'
 import { localISODate, moodColor, moodInk, prettyDate, MOOD_WORDS } from '../mood'
 
@@ -20,6 +20,7 @@ export default function CheckInForm({ date, setDate, existing, onSave }) {
   const [form, setForm] = useState(() => fromEntry(existing))
   const [status, setStatus] = useState({ kind: '', text: '' })
   const [busy, setBusy] = useState(false)
+  const lastVoice = useRef('')
   const today = localISODate()
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
@@ -61,13 +62,19 @@ export default function CheckInForm({ date, setDate, existing, onSave }) {
       </div>
 
       <VoiceCheckIn
-        onResult={(found, text) => setForm((f) => ({
+        onResult={(found, text) => setForm((f) => {
+          // Trying again replaces the last spoken text instead of adding a second copy.
+          const prev = lastVoice.current
+          const kept = prev && f.notes.includes(prev) ? f.notes.replace(prev, '').trim() : f.notes
+          lastVoice.current = text
+          return {
           ...f,
           ...(found.mood_score ? { mood_score: found.mood_score } : {}),
           ...(found.sleep_hours !== undefined ? { sleep_hours: String(found.sleep_hours) } : {}),
           ...(found.exercise_minutes !== undefined ? { exercise_minutes: String(found.exercise_minutes) } : {}),
-          notes: f.notes ? `${f.notes} ${text}` : text,
-        }))}
+          notes: kept ? `${kept} ${text}` : text,
+          }
+        })}
       />
 
       <fieldset className="mood-picker">
