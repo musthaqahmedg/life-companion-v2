@@ -90,7 +90,7 @@ Keep this short and update it when a phase moves.
 - Added 2026-12-03: GitHub Actions CI, installable PWA, trends charts, account deletion, daily AI limit, privacy policy, self-hosted fonts.
 - Open item: `ANTHROPIC_API_KEY` was not yet set on `life-companion-api` as of 2026-12-01, so AI answers use the built-in fallback.
 - Added 2026-12-07: password reset by email (Gmail SMTP), Life Companion's own email address. Tested live 2026-12-09: email arrives in the inbox.
-- Added 2026-12-09: opt-in daily reminder emails (Vercel Cron); voice check-in, dark mode.
+- Added 2026-12-09: opt-in daily reminder emails (Vercel Cron); voice check-in, dark mode. Both reminders and voice check-in tested live 2026-12-10.
 - Launch plan: posts in `docs/launch/` are rewritten as launch posts with the live link (2026-12-09). Remaining: check on a phone, take screenshots, post. The owner doesn't want to pay for API credits yet (2026-12-09), so AI uses the built-in fallback; a free Gemini tier was discussed as an option (privacy caveat: free-tier data may be used by Google).
 - Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. The launch checklist (privacy policy, account deletion, daily AI limit, password reset) is complete. If the owner gets a domain later, switch email to a domain sender (e.g. Resend) for better deliverability.
 - Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation beyond reminders (e.g. weekly summary email), phase 7 more testing, phase 8 production hardening.
