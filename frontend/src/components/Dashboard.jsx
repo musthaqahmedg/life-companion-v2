@@ -117,7 +117,11 @@ export default function Dashboard({ onLogout }) {
 
         <footer className="site-foot">
           <a href="/privacy">Privacy policy</a>
+          <a href="/terms">Terms of use</a>
           <span className="muted">Life Companion by MAG Infosystems</span>
+          <p className="muted crisis-line">
+            Not medical advice. If you're struggling, in India call Tele-MANAS on 14416 (free, 24/7), or your local emergency number.
+          </p>
         </footer>
       </main>
     </div>

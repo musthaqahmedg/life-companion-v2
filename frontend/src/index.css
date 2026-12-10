@@ -404,3 +404,7 @@ a.brand { text-decoration: none; }
   .insight-try { border-top-color: rgb(108 194 169 / 0.25); }
   .ribbon-day.is-selected > button { box-shadow: 0 0 0 2px var(--mist), 0 0 0 4px var(--ink); }
 }
+
+/* ---------- terms + crisis note ---------- */
+.crisis { padding: 14px 16px; border-left: 4px solid var(--sunrise-deep); background: var(--surface); border-radius: var(--r-sm); }
+.crisis-line { flex-basis: 100%; font-size: 0.85rem; margin: 0; }

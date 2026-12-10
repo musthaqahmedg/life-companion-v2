@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 import os
+import time
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.responses import HTMLResponse
@@ -18,7 +19,11 @@ from app.auth import (
 )
 from app.database import (
     delete_entry,
+    clear_failed_logins,
+    count_failed_logins,
     delete_user_data,
+    ensure_indexes,
+    record_failed_login,
     set_reminder_settings,
     delete_mcp_token,
     get_user_by_email,
@@ -53,14 +58,19 @@ MAX_MCP_TOKENS = 5
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # The MCP transport handles requests inside the session manager's task group.
+    await ensure_indexes()
     async with mcp_lifespan():
         yield
 
 
+MAX_FAILED_LOGINS = 5
+LOGIN_WINDOW_SECONDS = 15 * 60
+
 app = FastAPI(title="Life Companion API", version="2.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    # Only our own web app (production, Vercel previews) and local development may call the API from a browser.
+    allow_origin_regex=r"https://life-companion-web[a-z0-9-]*\.vercel\.app|http://(localhost|127\.0\.0\.1):\d+",
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -101,9 +111,18 @@ async def signup(user: User):
 @app.post("/api/auth/login")
 async def login(user: User):
     email = user.email.strip().lower()
+    now = time.time()
+    # Brute-force protection: same rule for every email, registered or not, so it reveals nothing.
+    if await count_failed_logins(email, now - LOGIN_WINDOW_SECONDS) >= MAX_FAILED_LOGINS:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many wrong passwords. Try again in 15 minutes, or reset your password.",
+        )
     existing = await get_user_by_email(email)
     if not existing or not verify_password(user.password, existing["password"]):
+        await record_failed_login(email, now)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
+    await clear_failed_logins(email)
     return _tokens(email, str(existing["_id"]), "Login successful")
 
 

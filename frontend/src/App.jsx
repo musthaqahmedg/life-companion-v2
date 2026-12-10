@@ -4,6 +4,7 @@ import AuthScreen from './components/AuthScreen'
 import Dashboard from './components/Dashboard'
 import PrivacyPage from './components/PrivacyPage'
 import ResetPasswordPage from './components/ResetPasswordPage'
+import TermsPage from './components/TermsPage'
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(api.isLoggedIn())
@@ -19,6 +20,7 @@ function App() {
 
   if (window.location.pathname === '/privacy') return <PrivacyPage />
   if (window.location.pathname === '/reset-password') return <ResetPasswordPage />
+  if (window.location.pathname === '/terms') return <TermsPage />
 
   return loggedIn
     ? <Dashboard onLogout={logout} />

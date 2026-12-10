@@ -54,7 +54,7 @@ def test_delete_account_removes_everything_for_that_user_only(client):
 
     r = client.request("DELETE", "/api/me", headers=alice, json={"password": "Password1"})
     assert r.status_code == 200
-    assert r.json()["removed"] == {"entries": 2, "mcp_tokens": 1, "ai_usage": 0, "password_resets": 0, "users": 1}
+    assert r.json()["removed"] == {"entries": 2, "mcp_tokens": 1, "ai_usage": 0, "password_resets": 0, "login_failures": 0, "users": 1}
 
     # Alice can't log in and her data is gone
     assert client.post("/api/auth/login", json={"email": "alice@example.com", "password": "Password1"}).status_code == 401
