@@ -27,6 +27,7 @@ backend/            FastAPI app (deployed as Vercel project life-companion-api)
   app/insights.py   /api/insights reflection: Claude with a built-in fallback
   app/agent.py      /api/ask agent: Claude tool loop over read-only UserTools
   app/mcp_server.py MCP server at /mcp + personal access tokens (lc_...)
+  app/llm_groq.py   Groq (free, OpenAI-compatible) used for AI when there's no Claude key
   app/limits.py     daily cap on Claude calls per user (AI_DAILY_LIMIT, default 20)
   app/password_reset.py  forgot/reset password: one-time hashed links, 30 min, max 3 per hour
   app/mailer.py     sends email via Gmail SMTP + App Password (no domain needed)
@@ -62,6 +63,7 @@ Run the backend tests and the frontend build before pushing.
 
 - **User isolation is the core security rule.** The user always comes from the login token (or MCP token), never from the request body. Every database query and every AI tool must be scoped to that user. Add a test for it when adding data access.
 - **AI features must never break the app.** Claude calls are wrapped so that a missing key, network error or bad output falls back to a built-in answer (`source: "built-in"`).
+- **AI provider order:** Claude if `ANTHROPIC_API_KEY` is set, else Groq if `GROQ_API_KEY` is set (`GROQ_MODEL`, default `llama-3.3-70b-versatile`), else built-in answers. Responses carry `source: "claude" | "groq" | "built-in"`. `claude_ready()` keeps its old name but means "an AI provider is configured". Groq was chosen 2026-12-12 because it's free and its terms bar training on inputs (Gemini's free tier trains on data; Cloudflare's free tier is too small).
 - **Claude model** comes from the `CLAUDE_MODEL` env var (default `claude-haiku-5-5`). The `anthropic` SDK is 2.x.
 - **MCP uses the `mcp` Python SDK 2.x**, where FastMCP was renamed `MCPServer` (`from mcp.server.mcpserver import MCPServer`). The HTTP transport only works inside `session_manager.run()`, which the FastAPI lifespan starts via `mcp_lifespan()`. The SDK's session manager can only run once, so the transport is rebuilt on each startup. Tests that call `/mcp` must use `with TestClient(app)` so the lifespan runs.
 - **MCP tokens:** only a SHA-256 hash is stored; the token is shown once; at most 5 per user.
@@ -81,7 +83,7 @@ Run the backend tests and the frontend build before pushing.
 ## Deployment (Vercel)
 
 - Merging to `main` deploys both Vercel projects automatically; other branches get preview deployments.
-- `life-companion-api` env vars: `MONGO_URL` (production only), `SECRET_KEY`, `GMAIL_APP_PASSWORD` (App Password of lifecompanion.maginfosystems@gmail.com, set 2026-12-07), `CRON_SECRET` (set 2026-12-09), and optionally `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `AI_DAILY_LIMIT`, `GMAIL_ADDRESS`, `FRONTEND_URL`, `API_URL`. After changing env vars, redeploy for them to take effect.
+- `life-companion-api` env vars: `MONGO_URL` (production only), `SECRET_KEY`, `GMAIL_APP_PASSWORD` (App Password of lifecompanion.maginfosystems@gmail.com, set 2026-12-07), `CRON_SECRET` (set 2026-12-09), and optionally `GROQ_API_KEY`, `GROQ_MODEL`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `AI_DAILY_LIMIT`, `GMAIL_ADDRESS`, `FRONTEND_URL`, `API_URL`. After changing env vars, redeploy for them to take effect.
 - `life-companion-web` env var: `VITE_API_URL`.
 - The cloud sandbox's network may block `*.vercel.app`. Use the Vercel connector (deployments, runtime logs, env var names, fetching URLs) to check the live site instead. Never decrypt or print env var values.
 
@@ -96,6 +98,6 @@ Keep this short and update it when a phase moves.
 - Added 2026-12-07: password reset by email (Gmail SMTP), Life Companion's own email address. Tested live 2026-12-09: email arrives in the inbox.
 - Added 2026-12-09: opt-in daily reminder emails (Vercel Cron); voice check-in, dark mode. Both reminders and voice check-in tested live 2026-12-10.
 - Pre-launch hardening 2026-12-10: login attempt limit, CORS restricted to our web app, DB indexes, SECRET_KEY guard, Terms of use + crisis line. No runtime errors in the 7 days before.
-- Launch plan: posts in `docs/launch/` are rewritten as launch posts with the live link (2026-12-09). Remaining: check on a phone, take screenshots, post. The owner doesn't want to pay for API credits yet (2026-12-09), so AI uses the built-in fallback; a free Gemini tier was discussed as an option (privacy caveat: free-tier data may be used by Google).
+- Launch plan: posts in `docs/launch/` are rewritten as launch posts with the live link (2026-12-09). Remaining: check on a phone, take screenshots, post. The owner doesn't want to pay for API credits (2026-12-09), so AI runs on Groq's free tier (added 2026-12-12).
 - Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. The launch checklist (privacy policy, account deletion, daily AI limit, password reset) is complete. If the owner gets a domain later, switch email to a domain sender (e.g. Resend) for better deliverability.
 - Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation beyond reminders (e.g. weekly summary email), phase 7 more testing, phase 8 production hardening.

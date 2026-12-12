@@ -1,7 +1,7 @@
 // Plain-language privacy policy. Keep it in sync with what the app actually does:
 // if you add a new kind of stored data or a new outside service, update this page.
 
-const UPDATED = '10 December 2026'
+const UPDATED = '12 December 2026'
 // Life Companion's own address (the parent company uses maginfosystems@gmail.com).
 const CONTACT = 'lifecompanion.maginfosystems@gmail.com'
 
@@ -40,10 +40,14 @@ export default function PrivacyPage() {
 
         <h2>AI features</h2>
         <p>
-          When you ask for a reflection or use Ask, your recent check-ins (including notes) may be sent
-          to <strong>Anthropic</strong>, the company behind Claude, to write the answer. It's sent only when you
-          press the button, and only your own data. If Claude isn't available, the app answers with a
-          built-in summary instead and nothing is sent.
+          When you ask for a reflection or use Ask, your recent check-ins (including notes) are sent to an
+          AI service to write the answer. It's sent only when you press the button, and only your own data.
+        </p>
+        <p>
+          We currently use <strong>Groq</strong>, which runs an open AI model (Llama). Groq's terms don't allow it
+          to use what we send to train AI models. If we switch to <strong>Anthropic</strong> (Claude), the same
+          rule applies there. If the AI isn't available, the app answers with a built-in summary instead and
+          nothing is sent.
         </p>
         <p>AI answers are not medical advice.</p>
 

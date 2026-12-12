@@ -9,6 +9,8 @@ from statistics import mean
 
 from dotenv import load_dotenv
 
+from app import llm_groq
+
 load_dotenv()
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
@@ -123,15 +125,38 @@ async def claude_insight(entries: list[dict]) -> dict:
     }
 
 
+async def groq_insight(entries: list[dict]) -> dict:
+    rows = [
+        {k: e.get(k) for k in ("date", "mood_score", "sleep_hours", "exercise_minutes", "notes")}
+        for e in sorted(entries, key=lambda e: e["date"])
+    ]
+    msg = await llm_groq.chat([
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": "My check-ins:\n" + json.dumps(rows, default=str)
+                                    + "\n\nPrecomputed stats:\n" + json.dumps(compute_stats(entries))},
+    ], json_mode=True, max_tokens=700)
+    data = json.loads(msg.get("content") or "{}")
+    if not data.get("summary"):
+        raise ValueError("empty insight")
+    return {
+        "summary": str(data.get("summary", "")),
+        "highlights": [str(h) for h in data.get("highlights", [])][:4],
+        "suggestion": str(data.get("suggestion", "")),
+    }
+
+
 def claude_ready(entries: list[dict]) -> bool:
-    """Whether generate_insight would call Claude (used to decide if it counts toward the daily limit)."""
-    return bool(entries and ANTHROPIC_API_KEY)
+    """Whether generate_insight would call an AI provider (counts toward the daily limit).
+    Named for history; covers Claude and Groq."""
+    return bool(entries) and (bool(ANTHROPIC_API_KEY) or llm_groq.groq_ready())
 
 
 async def generate_insight(entries: list[dict], allow_claude: bool = True) -> dict:
     if allow_claude and claude_ready(entries):
         try:
-            return {**await claude_insight(entries), "source": "claude"}
+            if ANTHROPIC_API_KEY:
+                return {**await claude_insight(entries), "source": "claude"}
+            return {**await groq_insight(entries), "source": "groq"}
         except Exception as exc:  # network, quota, or malformed output: never break the dashboard
-            print(f"Claude insight failed, using built-in summary: {exc!r}")
+            print(f"AI insight failed, using built-in summary: {exc!r}")
     return {**builtin_insight(entries), "source": "built-in"}

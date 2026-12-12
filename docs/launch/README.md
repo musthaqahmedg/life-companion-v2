@@ -12,7 +12,7 @@ Posts for launching Life Companion publicly. They're written to be copied and po
 
 - [x] Privacy policy, account deletion, password reset, daily AI limit
 - [x] Daily reminder emails (opt-in)
-- [ ] Set `ANTHROPIC_API_KEY` on the Vercel project `life-companion-api` and redeploy, so Ask and reflections give real Claude answers
+- [ ] Set `GROQ_API_KEY` on the Vercel project `life-companion-api` and redeploy, so Ask and reflections give real AI answers (free)
 - [ ] Check sign-up, check-in, Ask and password reset on a phone
 - [ ] Log a few days of check-ins, then take screenshots on your phone: the dashboard (mood ribbon), an Ask answer, and the trends chart
 
