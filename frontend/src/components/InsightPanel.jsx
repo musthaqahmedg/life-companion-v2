@@ -45,7 +45,7 @@ export default function InsightPanel({ entryCount }) {
           )}
           {insight.note && <p className="fine">{insight.note}</p>}
           <p className="fine">
-            {insight.source === 'claude' ? 'Written by Claude from your check-ins.' : 'Built-in summary of your check-ins.'} Not medical advice.
+            {insight.source === 'claude' || insight.source === 'groq' ? 'Written by AI from your check-ins.' : 'Built-in summary of your check-ins.'} Not medical advice.
           </p>
         </div>
       )}

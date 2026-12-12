@@ -73,7 +73,7 @@ export default function AskPanel({ entryCount }) {
         <div className="ask-intro">
           <p className="muted">
             {entryCount >= 7
-              ? 'Ask a question in your own words. Claude looks through your check-ins to answer.'
+              ? 'Ask a question in your own words. The AI looks through your check-ins to answer.'
               : 'Ask a question in your own words. Answers get more reliable after a week or so of check-ins.'}
           </p>
           <div className="chips">
@@ -92,8 +92,8 @@ export default function AskPanel({ entryCount }) {
               <p>{t.content}</p>
               {t.role === 'assistant' && (
                 <p className="fine">
-                  {t.source === 'claude'
-                    ? (t.steps?.length ? `Claude ${stepsLabel(t.steps)}.` : 'Answered by Claude.')
+                  {t.source === 'claude' || t.source === 'groq'
+                    ? (t.steps?.length ? `AI ${stepsLabel(t.steps)}.` : 'Answered by AI.')
                     : t.note || 'Built-in answer.'}
                 </p>
               )}

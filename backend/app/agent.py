@@ -13,6 +13,7 @@ from statistics import StatisticsError, correlation, mean
 
 from dotenv import load_dotenv
 
+from app import llm_groq
 from app.database import list_entries
 from app.insights import compute_stats
 
@@ -328,6 +329,40 @@ async def claude_answer(question: str, history: list[dict], tools: UserTools) ->
             "steps": steps}
 
 
+async def groq_answer(question: str, history: list[dict], tools: UserTools) -> dict:
+    """Same tool loop as claude_answer, in Groq's (OpenAI) message format."""
+    today = Date.today().isoformat()
+    openai_tools = llm_groq.to_openai_tools(TOOLS)
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + _history_messages(history) + [
+        {"role": "user", "content": f"(Today is {today}.)\n\n{question}"}
+    ]
+    steps = []
+    for _ in range(MAX_TOOL_ROUNDS):
+        msg = await llm_groq.chat(messages, tools=openai_tools)
+        calls = msg.get("tool_calls") or []
+        if not calls:
+            text = (msg.get("content") or "").strip()
+            return {"answer": text or "I couldn't find an answer in your check-ins.", "steps": steps}
+        messages.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
+        for call in calls:
+            name = call["function"]["name"]
+            try:
+                args = json.loads(call["function"].get("arguments") or "{}")
+            except json.JSONDecodeError:
+                args = {}
+            steps.append({"tool": name, "input": args})
+            try:
+                content = json.dumps(tools.run(name, args), default=str)
+            except ToolError as exc:
+                content = f"Error: {exc}"
+            messages.append({"role": "tool", "tool_call_id": call["id"], "content": content})
+    messages.append({"role": "user", "content": "Please answer now using what you have found so far."})
+    msg = await llm_groq.chat(messages, tools=openai_tools, tool_choice="none")
+    text = (msg.get("content") or "").strip()
+    return {"answer": text or "I ran out of steps before finding an answer. Try a narrower question.",
+            "steps": steps}
+
+
 def builtin_answer(question: str, tools: UserTools) -> str:
     """A simple keyword answer used when Claude isn't configured or fails."""
     q = question.lower()
@@ -342,12 +377,13 @@ def builtin_answer(question: str, tools: UserTools) -> str:
                 f"versus {s['mood_inactive']}/10 on other days.")
     return (f"Across {s['count']} check-ins your mood averages {s['avg_mood']}/10, you sleep "
             f"{s['avg_sleep']} hours on average and you've logged {s['total_exercise']} minutes of exercise. "
-            "Detailed answers need the Claude connection, which isn't available right now.")
+            "Detailed answers need the AI connection, which isn't available right now.")
 
 
 def claude_ready() -> bool:
-    """Whether answer_question would call Claude (used to decide if it counts toward the daily limit)."""
-    return bool(ANTHROPIC_API_KEY)
+    """Whether answer_question would call an AI provider (counts toward the daily limit).
+    Named for history; covers Claude and Groq."""
+    return bool(ANTHROPIC_API_KEY) or llm_groq.groq_ready()
 
 
 async def answer_question(user_email: str, question: str, history: list[dict],
@@ -355,7 +391,9 @@ async def answer_question(user_email: str, question: str, history: list[dict],
     tools = UserTools(await list_entries(user_email, limit=HISTORY_LIMIT))
     if allow_claude and claude_ready():
         try:
-            return {**await claude_answer(question, history, tools), "source": "claude"}
+            if ANTHROPIC_API_KEY:
+                return {**await claude_answer(question, history, tools), "source": "claude"}
+            return {**await groq_answer(question, history, tools), "source": "groq"}
         except Exception as exc:  # network, quota, bad output: fall back, never 500
             print(f"Ask agent failed, using built-in answer: {exc!r}")
     return {"answer": builtin_answer(question, tools), "steps": [], "source": "built-in"}

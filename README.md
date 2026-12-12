@@ -112,7 +112,7 @@ The tests use an in-memory MongoDB, so they need no database or API key.
 
 **Backend:** FastAPI, Pydantic v2, Uvicorn, Motor (async MongoDB driver)
 
-**AI:** Anthropic Claude API (`claude-haiku-5-5` by default) for weekly reflections and the Ask agent
+**AI:** Llama 3.3 on Groq (free tier, no training on inputs) for reflections and the Ask agent; Anthropic Claude supported if a key is set; built-in answers as a fallback and the Ask agent
 
 **Auth:** PyJWT (access + refresh tokens), bcrypt
 
@@ -219,7 +219,8 @@ Backend (`backend/.env` locally, or Vercel project settings):
 ```
 MONGO_URL=mongodb+srv://username:password@cluster.mongodb.net/
 SECRET_KEY=a-long-random-string-for-signing-jwts
-ANTHROPIC_API_KEY=sk-ant-...        # optional: enables Claude reflections
+GROQ_API_KEY=gsk_...                 # free AI (console.groq.com)
+ANTHROPIC_API_KEY=sk-ant-...        # optional: use Claude instead of Groq
 CLAUDE_MODEL=claude-haiku-5-5        # optional
 AI_DAILY_LIMIT=20                    # optional: Claude answers per user per day
 GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx  # App Password of the sending Gmail (password reset emails)

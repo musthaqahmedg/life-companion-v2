@@ -30,6 +30,6 @@ Hi all! I've been building **Life Companion**: a one-minute daily check-in (mood
 2. Is "ask questions about your own data" useful, or a gimmick?
 3. Anything that confused you or felt broken?
 
-Stack for the curious: FastAPI, React, MongoDB, Claude API, on Vercel.
+Stack for the curious: FastAPI, React, MongoDB, Llama 3.3 on Groq for the AI (their terms don't allow training on inputs), on Vercel.
 
 Brutal honesty welcome!

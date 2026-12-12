@@ -20,7 +20,7 @@ How it works 🧵
 
 **2/**
 
-Ask "does sleep affect my mood?" and Claude doesn't guess. It runs small tools on your check-ins (compare days, correlate habits, search notes) and answers with your real numbers.
+Ask "does sleep affect my mood?" and the AI doesn't guess. It runs small tools on your check-ins (compare days, correlate habits, search notes) and answers with your real numbers.
 
 ---
 
@@ -48,7 +48,7 @@ Other bits:
 
 **5/**
 
-Stack: FastAPI, React, MongoDB, Claude API, MCP Python SDK. Hosted free on Vercel, tests run on every PR with GitHub Actions.
+Stack: FastAPI, React, MongoDB, Llama on Groq (free, no training on your data), MCP Python SDK. Hosted free on Vercel, tests run on every PR with GitHub Actions.
 
 Built by one person, from a phone a lot of the time.
 
