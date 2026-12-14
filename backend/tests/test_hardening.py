@@ -94,13 +94,21 @@ def test_deployed_app_refuses_to_start_without_secret_key(monkeypatch):
     importlib.reload(auth)  # back to normal for other tests
 
 
-def test_entry_rule_ignores_old_ownerless_data_but_blocks_real_duplicates():
+def test_entry_rule_only_covers_owned_entries(monkeypatch):
+    """Very early test entries have no owner; the one-per-day rule must skip them.
+    (mongomock ignores partial indexes, so check what we ask MongoDB for.)"""
+    calls = []
+
     async def scenario():
         db = database.get_db()
-        # very early test entries had no owner or date
-        await db.entries.insert_many([{"mood": 5}, {"mood": 6}])
+        real = type(db.entries).create_index
+
+        async def spy(self, keys, **opts):
+            calls.append((self.name, keys, opts))
+            return await real(self, keys, **opts)
+        monkeypatch.setattr(type(db.entries), "create_index", spy)
         await database.ensure_indexes()
-        await db.entries.insert_one({"user_email": "a@example.com", "date": "2026-12-14"})
-        await db.entries.insert_one({"user_email": "a@example.com", "date": "2026-12-14"})
-    with pytest.raises(Exception):
-        asyncio.run(scenario())
+    asyncio.run(scenario())
+    entries = [c for c in calls if c[0] == "entries"][0]
+    assert entries[2]["unique"] is True
+    assert entries[2]["partialFilterExpression"] == {"user_email": {"$type": "string"}}
