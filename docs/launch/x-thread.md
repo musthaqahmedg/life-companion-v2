@@ -48,7 +48,7 @@ Other bits:
 
 **5/**
 
-Stack: FastAPI, React, MongoDB, Llama on Groq (free, no training on your data), MCP Python SDK. Hosted free on Vercel, tests run on every PR with GitHub Actions.
+Stack: FastAPI, React, MongoDB, GPT-OSS on Groq (free, no training on your data), MCP Python SDK. Hosted free on Vercel, tests run on every PR with GitHub Actions.
 
 Built by one person, from a phone a lot of the time.
 

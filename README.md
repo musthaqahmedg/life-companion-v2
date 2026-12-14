@@ -112,7 +112,7 @@ The tests use an in-memory MongoDB, so they need no database or API key.
 
 **Backend:** FastAPI, Pydantic v2, Uvicorn, Motor (async MongoDB driver)
 
-**AI:** Llama 3.3 on Groq (free tier, no training on inputs) for reflections and the Ask agent; Anthropic Claude supported if a key is set; built-in answers as a fallback and the Ask agent
+**AI:** GPT-OSS 120B (OpenAI's open model) on Groq (free tier, no training on inputs) for reflections and the Ask agent; Anthropic Claude supported if a key is set; built-in answers as a fallback and the Ask agent
 
 **Auth:** PyJWT (access + refresh tokens), bcrypt
 
