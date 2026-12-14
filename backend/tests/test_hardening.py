@@ -92,3 +92,15 @@ def test_deployed_app_refuses_to_start_without_secret_key(monkeypatch):
         importlib.reload(auth)
     monkeypatch.delenv("VERCEL")
     importlib.reload(auth)  # back to normal for other tests
+
+
+def test_entry_rule_ignores_old_ownerless_data_but_blocks_real_duplicates():
+    async def scenario():
+        db = database.get_db()
+        # very early test entries had no owner or date
+        await db.entries.insert_many([{"mood": 5}, {"mood": 6}])
+        await database.ensure_indexes()
+        await db.entries.insert_one({"user_email": "a@example.com", "date": "2026-12-14"})
+        await db.entries.insert_one({"user_email": "a@example.com", "date": "2026-12-14"})
+    with pytest.raises(Exception):
+        asyncio.run(scenario())

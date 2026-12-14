@@ -206,7 +206,9 @@ async def ensure_indexes() -> None:
     db = get_db()
     specs = [
         (db.users, [("email", 1)], {"unique": True}),               # one account per email
-        (db.entries, [("user_email", 1), ("date", -1)], {"unique": True}),  # one check-in per day
+        # one check-in per day; only for entries with an owner (very early test data has none)
+        (db.entries, [("user_email", 1), ("date", -1)],
+         {"unique": True, "partialFilterExpression": {"user_email": {"$type": "string"}}}),
         (db.password_resets, [("token_hash", 1)], {}),
         (db.login_failures, [("user_email", 1), ("at", -1)], {}),
         (db.ai_usage, [("user_email", 1), ("day", 1)], {"unique": True}),

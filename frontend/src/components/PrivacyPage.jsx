@@ -44,7 +44,7 @@ export default function PrivacyPage() {
           AI service to write the answer. It's sent only when you press the button, and only your own data.
         </p>
         <p>
-          We currently use <strong>Groq</strong>, which runs an open AI model (Llama). Groq's terms don't allow it
+          We currently use <strong>Groq</strong>, which runs an open AI model (OpenAI's GPT-OSS). Groq's terms don't allow it
           to use what we send to train AI models. If we switch to <strong>Anthropic</strong> (Claude), the same
           rule applies there. If the AI isn't available, the app answers with a built-in summary instead and
           nothing is sent.
