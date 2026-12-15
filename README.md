@@ -32,6 +32,7 @@ Captures daily life data and provides AI insights through REST API endpoints. Da
 ✅ **Voice check-in**: say "slept 7 hours, walked 20 minutes, feeling good" and the form fills itself (browser speech-to-text, free)  
 ✅ **Daily reminders**: optional evening email if you haven't checked in (Vercel Cron), one-click unsubscribe  
 ✅ **Daily AI limit**: each user gets a set number of Claude answers per day (default 20), then built-in answers  
+✅ **Nightly encrypted backups** of the database (GitHub Actions, kept 14 days; see [docs/backups.md](docs/backups.md))  
 ✅ Backend test suite (pytest, in-memory MongoDB) run automatically by **GitHub Actions** on every pull request
 
 ## Endpoints
