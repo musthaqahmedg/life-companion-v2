@@ -1,7 +1,7 @@
 // Plain-language privacy policy. Keep it in sync with what the app actually does:
 // if you add a new kind of stored data or a new outside service, update this page.
 
-const UPDATED = '12 December 2026'
+const UPDATED = '15 December 2026'
 // Life Companion's own address (the parent company uses maginfosystems@gmail.com).
 const CONTACT = 'lifecompanion.maginfosystems@gmail.com'
 
@@ -69,7 +69,9 @@ export default function PrivacyPage() {
         <h2>Where it's kept</h2>
         <p>
           Your data is stored in a <strong>MongoDB Atlas</strong> database. The app runs on <strong>Vercel</strong>.
-          Their servers may be outside India. Data travels over encrypted connections (HTTPS).
+          Their servers may be outside India. Data travels over encrypted connections (HTTPS). Every night we
+          make an encrypted backup of the database, stored with <strong>GitHub</strong> and deleted automatically
+          after 14 days.
         </p>
         <p>
           Your browser keeps your login (access and refresh tokens) and email in its local storage so you stay
@@ -87,7 +89,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>See and fix your data:</strong> everything you've entered is shown in the app, and you can edit any check-in.</li>
           <li><strong>Delete a check-in:</strong> use Delete next to it.</li>
-          <li><strong>Delete your account:</strong> go to Account → Delete my account. This removes your account, all check-ins, connection tokens, AI usage records, reset links and failed-login records right away. Copies may remain in service backups for a short time before they're overwritten.</li>
+          <li><strong>Delete your account:</strong> go to Account → Delete my account. This removes your account, all check-ins, connection tokens, AI usage records, reset links and failed-login records right away. Copies remain only in our encrypted backups, which are deleted automatically within 14 days.</li>
           <li><strong>Anything else:</strong> email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</li>
         </ul>
 
