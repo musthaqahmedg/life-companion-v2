@@ -327,7 +327,7 @@ textarea { resize: vertical; min-height: 84px; }
 
 /* ---------- topbar actions ---------- */
 .topbar-actions { display: flex; align-items: center; gap: 14px; }
-.secondary.small { padding: 6px 12px; font-size: 0.9rem; }
+.primary.small, .secondary.small { padding: 6px 12px; font-size: 0.9rem; }
 
 /* ---------- trends ---------- */
 .trends { display: grid; gap: 16px; }
