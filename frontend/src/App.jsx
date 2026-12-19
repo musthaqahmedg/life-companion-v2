@@ -5,8 +5,9 @@ import Dashboard from './components/Dashboard'
 import PrivacyPage from './components/PrivacyPage'
 import ResetPasswordPage from './components/ResetPasswordPage'
 import TermsPage from './components/TermsPage'
+import UpdateBanner from './components/UpdateBanner'
 
-function App() {
+function Screen() {
   const [loggedIn, setLoggedIn] = useState(api.isLoggedIn())
 
   useEffect(() => {
@@ -25,6 +26,16 @@ function App() {
   return loggedIn
     ? <Dashboard onLogout={logout} />
     : <AuthScreen onAuthed={() => setLoggedIn(true)} />
+}
+
+// The update banner sits above every page, logged in or not.
+function App() {
+  return (
+    <>
+      <UpdateBanner />
+      <Screen />
+    </>
+  )
 }
 
 export default App

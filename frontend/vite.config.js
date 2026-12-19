@@ -7,8 +7,10 @@ export default defineConfig({
   plugins: [
     react(),
     // Makes the app installable ("Add to Home Screen") and lets the app shell load offline.
+    // 'prompt': when a new version is deployed, UpdateBanner asks the user to refresh instead of
+    // leaving an open app running old code.
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Life Companion',
