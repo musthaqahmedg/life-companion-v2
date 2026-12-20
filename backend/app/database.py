@@ -212,6 +212,7 @@ async def ensure_indexes() -> None:
         (db.password_resets, [("token_hash", 1)], {}),
         (db.login_failures, [("user_email", 1), ("at", -1)], {}),
         (db.ai_usage, [("user_email", 1), ("day", 1)], {"unique": True}),
+        (db.error_alerts, [("last_sent", 1)], {"expireAfterSeconds": 7 * 24 * 3600}),  # alert history, 7 days
     ]
     for collection, keys, opts in specs:
         try:

@@ -31,6 +31,7 @@ export default function PrivacyPage() {
           <li><strong>Reminder settings</strong>, if you turn on daily reminders: on or off, your time zone, and the last day we reminded you.</li>
           <li><strong>Failed logins:</strong> when a wrong password is entered for an email, and when, to block password guessing. Cleared when you log in.</li>
           <li><strong>Password reset links</strong>, if you ask for one: a scrambled version of the link's code, when it was made and whether it was used. Each link expires after 30 minutes.</li>
+          <li><strong>Error reports:</strong> if the app hits an unexpected error, we email ourselves the type of error, the page or action it happened on and where in our code. Email addresses are removed, and it never includes your check-ins, notes or password. The record is deleted after 7 days.</li>
         </ul>
         <p>We don't collect your name, phone number, location or payment details.</p>
 

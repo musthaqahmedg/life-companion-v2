@@ -5,7 +5,7 @@ import os
 import time
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth import (
@@ -34,6 +34,7 @@ from app.database import (
     upsert_entry,
 )
 from app import agent, insights as insights_engine
+from app.alerts import report_error
 from app.agent import answer_question
 from app.insights import compute_stats, generate_insight
 from app.limits import AI_DAILY_LIMIT, claim_ai_call, usage_today
@@ -74,6 +75,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(request: Request, exc: Exception):
+    """Any error we didn't plan for: email an alert (app/alerts.py) and give the user a plain message."""
+    route = request.scope.get("route")
+    where = f"{request.method} {getattr(route, 'path', request.url.path)}"  # the route pattern, not user values
+    await report_error(exc, where)
+    return JSONResponse(status_code=500, content={"detail": "Something went wrong on our side. Please try again."})
 
 
 def _tokens(email: str, user_id: str, message: str) -> dict:
