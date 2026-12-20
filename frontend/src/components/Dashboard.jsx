@@ -9,6 +9,7 @@ import History from './History'
 import InsightPanel from './InsightPanel'
 import MoodRibbon from './MoodRibbon'
 import Trends from './Trends'
+import WelcomeCard from './WelcomeCard'
 import { useInstallPrompt } from '../useInstallPrompt'
 
 function greeting() {
@@ -26,6 +27,7 @@ export default function Dashboard({ onLogout }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [date, setDate] = useState(localISODate())
+  const [devOpen, setDevOpen] = useState(false)
 
   const name = (api.email() || '').split('@')[0]
 
@@ -74,6 +76,8 @@ export default function Dashboard({ onLogout }) {
       <main className="dash">
         <h1 className="hello">{greeting()}{name ? `, ${name}` : ''}.</h1>
 
+        {!loading && !error && !stats.count && <WelcomeCard email={api.email()} />}
+
         {error && <p className="error" role="alert">{error} <button className="link" onClick={load}>Try again</button></p>}
 
         <div className="dash-top">
@@ -111,9 +115,14 @@ export default function Dashboard({ onLogout }) {
           {!loading && <History entries={entries} onEdit={edit} onDelete={remove} />}
         </section>
 
-        <ConnectClaude />
-
         <AccountPanel onDeleted={onLogout} />
+
+        {/* Connecting Claude needs a personal token, so it only suits technical users for now.
+            Kept out of the way, and only loaded when opened. */}
+        <details className="dev-tools" onToggle={(e) => setDevOpen(e.currentTarget.open)}>
+          <summary>Developer tools: connect Claude to your journal</summary>
+          {devOpen && <ConnectClaude />}
+        </details>
 
         <footer className="site-foot">
           <a href="/privacy">Privacy policy</a>
