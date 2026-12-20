@@ -426,3 +426,25 @@ a.brand { text-decoration: none; }
   font-size: 0.95rem;
 }
 .update-banner-actions { display: flex; gap: 0.5rem; }
+
+/* first-visit welcome (WelcomeCard.jsx) */
+.welcome {
+  background: var(--surface);
+  border: 1.5px solid var(--pine);
+  border-radius: var(--r-md);
+  padding: clamp(20px, 3vw, 28px);
+  display: grid; gap: 18px;
+}
+.welcome-head { display: grid; gap: 6px; }
+.welcome-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 12px; }
+.welcome-steps li { padding-left: 4px; }
+.welcome-steps li::marker { font-family: var(--display); font-weight: 700; color: var(--pine); }
+.welcome-steps strong { display: block; }
+.welcome-steps span { color: var(--ink-soft); }
+.welcome .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.welcome-private { margin: 0; padding: 10px 14px; background: var(--pine-wash); border-radius: var(--r-sm); }
+
+/* developer tools (Connect Claude), collapsed by default */
+.dev-tools { padding-top: 20px; border-top: 1px solid var(--line); }
+.dev-tools summary { cursor: pointer; color: var(--ink-soft); font-weight: 700; }
+.dev-tools[open] summary { margin-bottom: 16px; }
