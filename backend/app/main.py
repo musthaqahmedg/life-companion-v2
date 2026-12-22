@@ -49,9 +49,11 @@ from app.models import (
     RefreshRequest,
     ResetPasswordRequest,
     User,
+    VerifyEmailRequest,
 )
 from app.password_reset import complete_reset, request_reset
 from app.reminders import run_reminders, unsubscribe, valid_timezone
+from app.verification import confirm_email, is_verified, send_verification
 
 MAX_MCP_TOKENS = 5
 
@@ -114,7 +116,8 @@ async def signup(user: User):
     email = user.email.strip().lower()
     if await get_user_by_email(email):
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
-    user_id = await save_user({"email": email, "password": hash_password(user.password)})
+    user_id = await save_user({"email": email, "password": hash_password(user.password), "email_verified": False})
+    await send_verification(email)  # never raises; they can resend from the dashboard
     return _tokens(email, user_id, "User created successfully")
 
 
@@ -161,11 +164,36 @@ async def reset_password(body: ResetPasswordRequest):
     return {"message": "Password changed. You can log in now."}
 
 
+@app.post("/api/auth/verify-email")
+async def verify_email_address(body: VerifyEmailRequest):
+    """No login needed: the signed link proves which account it's for."""
+    if not await confirm_email(body.token):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "This link is invalid or has expired. Log in and tap Resend for a new one.")
+    return {"message": "Email confirmed. Thank you!"}
+
+
 @app.get("/api/me")
 async def me(email: str = Depends(current_user)):
     user = await get_user_by_email(email) or {}
     reminders = user.get("reminders") or {"enabled": False, "timezone": None}
-    return {"email": email, "ai_usage": await usage_today(email), "reminders": reminders}
+    return {
+        "email": email,
+        "email_verified": is_verified(user),
+        "ai_usage": await usage_today(email),
+        "reminders": reminders,
+    }
+
+
+@app.post("/api/me/resend-verification")
+async def resend_verification(email: str = Depends(current_user)):
+    result = await send_verification(email)
+    if result == "limited":
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "We've sent a few already. Check your spam folder, or try again in an hour.")
+    if result == "failed":
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "We couldn't send the email right now. Please try again later.")
+    if result == "already":
+        return {"message": "Your email is already confirmed."}
+    return {"message": "Sent. Check your inbox for an email from Life Companion."}
 
 
 @app.put("/api/me/reminders")

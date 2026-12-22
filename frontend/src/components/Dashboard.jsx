@@ -9,6 +9,7 @@ import History from './History'
 import InsightPanel from './InsightPanel'
 import MoodRibbon from './MoodRibbon'
 import Trends from './Trends'
+import VerifyBanner from './VerifyBanner'
 import WelcomeCard from './WelcomeCard'
 import { useInstallPrompt } from '../useInstallPrompt'
 
@@ -75,6 +76,8 @@ export default function Dashboard({ onLogout }) {
 
       <main className="dash">
         <h1 className="hello">{greeting()}{name ? `, ${name}` : ''}.</h1>
+
+        <VerifyBanner />
 
         {!loading && !error && !stats.count && <WelcomeCard email={api.email()} />}
 

@@ -49,10 +49,13 @@ def email_from_unsubscribe_token(token: str) -> str | None:
 
 async def run_reminders(now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
-    counts = {"checked": 0, "sent": 0, "already_checked_in": 0, "already_reminded": 0, "failed": 0}
+    counts = {"checked": 0, "sent": 0, "already_checked_in": 0, "already_reminded": 0, "failed": 0, "unverified": 0}
     for user in await users_with_reminders():
         counts["checked"] += 1
         email = user["email"]
+        if user.get("email_verified") is False:  # only email confirmed addresses
+            counts["unverified"] += 1
+            continue
         today = local_today(user.get("reminders", {}).get("timezone", "UTC"), now)
         if user.get("last_reminded_on") == today:
             counts["already_reminded"] += 1

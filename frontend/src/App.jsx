@@ -6,6 +6,7 @@ import PrivacyPage from './components/PrivacyPage'
 import ResetPasswordPage from './components/ResetPasswordPage'
 import TermsPage from './components/TermsPage'
 import UpdateBanner from './components/UpdateBanner'
+import VerifyEmailPage from './components/VerifyEmailPage'
 
 function Screen() {
   const [loggedIn, setLoggedIn] = useState(api.isLoggedIn())
@@ -22,6 +23,7 @@ function Screen() {
   if (window.location.pathname === '/privacy') return <PrivacyPage />
   if (window.location.pathname === '/reset-password') return <ResetPasswordPage />
   if (window.location.pathname === '/terms') return <TermsPage />
+  if (window.location.pathname === '/verify-email') return <VerifyEmailPage />
 
   return loggedIn
     ? <Dashboard onLogout={logout} />
