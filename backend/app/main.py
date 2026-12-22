@@ -53,6 +53,7 @@ from app.models import (
 )
 from app.password_reset import complete_reset, request_reset
 from app.reminders import run_reminders, unsubscribe, valid_timezone
+from app.usage_report import send_weekly_report
 from app.verification import confirm_email, is_verified, send_verification
 
 MAX_MCP_TOKENS = 5
@@ -210,7 +211,13 @@ async def cron_reminders(request: Request):
     secret = os.getenv("CRON_SECRET")
     if not secret or request.headers.get("authorization") != f"Bearer {secret}":
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Unauthorized")
-    return await run_reminders()
+    counts = await run_reminders()
+    try:  # Mondays: the weekly usage summary (app/usage_report.py); never blocks reminders
+        counts["weekly_report"] = await send_weekly_report()
+    except Exception as exc:
+        print(f"Weekly report not sent: {exc!r}")
+        counts["weekly_report"] = "failed"
+    return counts
 
 
 @app.get("/api/reminders/unsubscribe", response_class=HTMLResponse, include_in_schema=False)
