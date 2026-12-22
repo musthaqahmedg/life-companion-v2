@@ -55,3 +55,7 @@ class ResetPasswordRequest(BaseModel):
 class ReminderSettings(BaseModel):
     enabled: bool
     timezone: str = Field("Asia/Kolkata", min_length=1, max_length=64)  # IANA name, e.g. "Asia/Kolkata"
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str = Field(..., min_length=20, max_length=500)

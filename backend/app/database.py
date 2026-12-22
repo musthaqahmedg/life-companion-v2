@@ -169,7 +169,7 @@ async def set_reminder_settings(user_email: str, enabled: bool, timezone_name: s
 
 
 async def users_with_reminders() -> list[dict]:
-    cursor = get_db().users.find({"reminders.enabled": True}, {"email": 1, "reminders": 1, "last_reminded_on": 1})
+    cursor = get_db().users.find({"reminders.enabled": True}, {"email": 1, "reminders": 1, "last_reminded_on": 1, "email_verified": 1})
     return await cursor.to_list(length=None)
 
 

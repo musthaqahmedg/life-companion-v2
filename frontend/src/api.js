@@ -91,6 +91,7 @@ export const api = {
   logout() { store.clear() },
   forgotPassword: (email) => raw('/api/auth/forgot-password', { method: 'POST', body: { email } }),
   resetPassword: (token, new_password) => raw('/api/auth/reset-password', { method: 'POST', body: { token, new_password } }),
+  verifyEmail: (token) => raw('/api/auth/verify-email', { method: 'POST', body: { token } }),
 
   entries: () => authed('/api/entries?limit=90'),
   saveEntry: (entry) => authed('/api/entries', { method: 'POST', body: entry }),
@@ -100,6 +101,7 @@ export const api = {
   createMcpToken: (name) => authed('/api/mcp/tokens', { method: 'POST', body: { name } }),
   revokeMcpToken: (id) => authed(`/api/mcp/tokens/${id}`, { method: 'DELETE' }),
   me: () => authed('/api/me'),
+  resendVerification: () => authed('/api/me/resend-verification', { method: 'POST' }),
   setReminders: (enabled, timezone) => authed('/api/me/reminders', { method: 'PUT', body: { enabled, timezone } }),
   async deleteAccount(password) {
     await authed('/api/me', { method: 'DELETE', body: { password } })

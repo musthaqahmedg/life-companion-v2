@@ -40,6 +40,8 @@ def client():
 
 def signup(client, email):
     r = client.post("/api/auth/signup", json={"email": email, "password": "Password1"})
+    # these tests are about reminders, so the address counts as confirmed (see test_verification.py)
+    asyncio.run(database.get_db().users.update_one({"email": email}, {"$set": {"email_verified": True}}))
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 

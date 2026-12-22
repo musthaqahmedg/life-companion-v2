@@ -87,3 +87,20 @@ def reminder_email(app_link: str, unsubscribe_link: str) -> tuple[str, str, str]
   <a href="{unsubscribe_link}" style="color:#4f605d">Turn them off</a>.</p>
 </div>"""
     return subject, text, html
+
+
+def verify_email(link: str, days: int) -> tuple[str, str, str]:
+    subject = "Confirm your email for Life Companion"
+    text = (
+        "Welcome to Life Companion!\n\n"
+        f"Please confirm this is your email address (the link works for {days} days):\n{link}\n\n"
+        "If you didn't create an account, ignore this email and nothing will happen.\n"
+    )
+    html = f"""\
+<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#1d2b2a;max-width:480px">
+  <p>Welcome to <strong>Life Companion</strong>! Please confirm this is your email address.</p>
+  <p><a href="{link}" style="display:inline-block;background:#2f6f62;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:700">Confirm my email</a></p>
+  <p style="color:#4f605d;font-size:14px">The link works for {days} days. If the button doesn't work, copy this link:<br>{link}</p>
+  <p style="color:#4f605d;font-size:14px">If you didn't create an account, ignore this email and nothing will happen.</p>
+</div>"""
+    return subject, text, html

@@ -448,3 +448,14 @@ a.brand { text-decoration: none; }
 .dev-tools { padding-top: 20px; border-top: 1px solid var(--line); }
 .dev-tools summary { cursor: pointer; color: var(--ink-soft); font-weight: 700; }
 .dev-tools[open] summary { margin-bottom: 16px; }
+
+/* "please confirm your email" (VerifyBanner.jsx) */
+.verify-banner {
+  display: grid; gap: 10px;
+  padding: 14px 18px;
+  border: 1.5px solid var(--sunrise-deep);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--sunrise) 14%, var(--surface));
+}
+.verify-banner p { margin: 0; }
+.verify-banner .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
