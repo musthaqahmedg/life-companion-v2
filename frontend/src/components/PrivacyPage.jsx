@@ -35,6 +35,7 @@ export default function PrivacyPage() {
           <li><strong>Error reports:</strong> if the app hits an unexpected error, we email ourselves the type of error, the page or action it happened on and where in our code. Email addresses are removed, and it never includes your check-ins, notes or password. The record is deleted after 7 days.</li>
         </ul>
         <p>We don't collect your name, phone number, location or payment details.</p>
+        <p>To see how the app is used, we count totals once a week, such as how many people checked in and how many signed up. These counts come from our own database and never name or identify anyone. We don't use tracking scripts, advertising or analytics cookies.</p>
 
         <h2>Why we store it</h2>
         <p>Only to run the app for you: to log you in, show your check-ins, charts and reflections, and answer your questions about your own data.</p>
