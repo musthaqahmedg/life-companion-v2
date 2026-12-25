@@ -1,6 +1,8 @@
 # Life Companion
 
-A personal life operating system: a FastAPI + MongoDB backend with JWT authentication, and a React (Vite) frontend.
+A private, one-minute daily check-in for mood, sleep and movement, with an AI that answers questions about *your own* data. FastAPI + MongoDB backend, React (Vite) frontend, free hosting on Vercel.
+
+The long-term idea is a personal life operating system: one calm place to capture your days and understand what shapes them.
 
 ## 🚀 Live App
 
@@ -17,8 +19,8 @@ Captures daily life data and provides AI insights through REST API endpoints. Da
 
 ✅ Daily check-in: mood (1–10), sleep, exercise and notes, one per day (editable)  
 ✅ Mood ribbon: the last four weeks at a glance, coloured from low to high mood  
-✅ **AI reflection powered by Claude**, with a built-in fallback when no API key is set  
-✅ **Ask about your check-ins**: a Claude agent that answers questions like "does sleep affect my mood?" by querying your own data with read-only tools  
+✅ **AI reflection**: runs on Claude when a key is set, otherwise free on Groq (open GPT-OSS model, no training on inputs), with a built-in fallback so it never breaks  
+✅ **Ask about your check-ins**: an AI agent that answers questions like "does sleep affect my mood?" by querying your own data with read-only tools  
 ✅ **MCP server**: connect Claude Code (or any MCP client) to your journal with a revocable, read-only access token  
 ✅ Signup and login with JWT access and refresh tokens (auto-refresh in the browser)  
 ✅ Every entry is private to the logged-in user  
@@ -31,8 +33,13 @@ Captures daily life data and provides AI insights through REST API endpoints. Da
 ✅ **Dark mode**: follows your phone or computer setting  
 ✅ **Voice check-in**: say "slept 7 hours, walked 20 minutes, feeling good" and the form fills itself (browser speech-to-text, free)  
 ✅ **Daily reminders**: optional evening email if you haven't checked in (Vercel Cron), one-click unsubscribe  
-✅ **Daily AI limit**: each user gets a set number of Claude answers per day (default 20), then built-in answers  
+✅ **Daily AI limit**: each user gets a set number of AI answers per day (default 20), then built-in answers  
 ✅ **Nightly encrypted backups** of the database (GitHub Actions, kept 14 days; see [docs/backups.md](docs/backups.md))  
+✅ **Welcome card** for first-time users, and an optional display name for the greeting  
+✅ **Email confirmation** at sign-up (signed link; reminders only go to confirmed addresses)  
+✅ **"New version available"** banner, so installed apps never run stale code  
+✅ **Error alerts by email** with no personal data, at most one per error per hour  
+✅ **Weekly private usage summary**: totals only, no tracking scripts or analytics cookies  
 ✅ Backend test suite (pytest, in-memory MongoDB) run automatically by **GitHub Actions** on every pull request
 
 ## Endpoints
@@ -85,7 +92,7 @@ The tools are bound to your account on the server, so Claude can't see anyone el
 
 Life Companion is also an [MCP](https://modelcontextprotocol.io) server, so Claude can read your journal from outside the app.
 
-1. In the app, scroll to **Connect Claude**, name a token and click **Create token**. Copy it: it's shown once.
+1. In the app, scroll to the bottom, open **Developer tools: connect Claude to your journal**, name a token and click **Create token**. Copy it: it's shown once.
 2. In Claude Code, run:
    ```bash
    claude mcp add --transport http life-companion https://life-companion-api.vercel.app/mcp \
@@ -162,7 +169,7 @@ React (Vercel) ──HTTPS + Bearer token──▶ FastAPI (Vercel Functions)
 **Phase 4: Dashboard + AI** ✅
 - Daily check-in form, mood ribbon, stats and history
 - Entries secured per user with JWT
-- Claude-powered reflections with a built-in fallback
+- AI reflections (Claude or free Groq) with a built-in fallback
 - Backend test suite
 
 **Phase 5: N8N Automation** (Coming)
@@ -171,7 +178,7 @@ React (Vercel) ──HTTPS + Bearer token──▶ FastAPI (Vercel Functions)
 - Data enrichment
 
 **Phase 6: Agentic AI** (in progress)
-- Ask agent: Claude answers questions using read-only tools over your check-ins ✅
+- Ask agent: the AI answers questions using read-only tools over your check-ins ✅
 - Follow-up questions keep the conversation context ✅
 - MCP server so Claude Code and other MCP clients can read your journal ✅
 
@@ -185,6 +192,8 @@ React (Vercel) ──HTTPS + Bearer token──▶ FastAPI (Vercel Functions)
 - Account deletion and a daily AI limit ✅
 - Privacy policy at `/privacy` ✅
 - Password reset by email ✅
+- Login lockout, restricted browser origins, encrypted nightly backups ✅
+- Email confirmation, error alerts, update banner, private weekly usage counts ✅
 - Docker containerization
 - Cloud deployment (GCP/Azure)
 - Production setup
@@ -274,5 +283,5 @@ MIT
 
 ---
 
-**Building in public. Phase 4 (dashboard + AI reflections) is live!**
+**Building in public. Live and launched in December 2026: try it at https://life-companion-web.vercel.app**
 

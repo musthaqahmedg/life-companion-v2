@@ -25,8 +25,6 @@ So I added two AI features:
 
 Here's how I built both, and the one design rule that shaped everything.
 
-> **Update:** Life Companion is now live and free to use: https://life-companion-web.vercel.app
-
 ## The rule: give the AI tools, not your data
 
 The lazy approach is to dump every check-in into the prompt and ask "what patterns do you see?" It works, sort of, but the model does arithmetic in its head (badly), and you're sending far more data than the question needs.
@@ -116,15 +114,15 @@ claude mcp add --transport http life-companion https://<api>/mcp \
 - **Scope on the server, not in the prompt.** "Only read this user's data" in a system prompt is a wish; a function that physically can't see other users is a guarantee.
 - **Always have a fallback.** The app works fine with the AI switched off.
 
-Life Companion is still in testing. Next up are account deletion, data export and usage limits before a public launch. If you've built something similar, I'd love to hear how you handled privacy.
+## Try it
 
-*Stack: FastAPI, React, MongoDB, Claude API, MCP Python SDK v2, Vercel.*
+Life Companion is live: **https://life-companion-web.vercel.app**. It's free, works on your phone (add it to your home screen), and has an optional evening reminder. Your data stays yours: the AI only reads your own check-ins, and deleting your account removes everything (encrypted backup copies clear within 14 days).
+
+The agent runs on Claude when an API key is set, and otherwise on the open GPT-OSS model through Groq's free tier, whose terms don't allow training on inputs. Same tools, same rule.
+
+I'd love feedback, especially on what would make you check in every day. If you've built something similar, I'd love to hear how you handled privacy.
+
+*Stack: FastAPI, React, MongoDB, Claude API or Groq (GPT-OSS), MCP Python SDK v2, Vercel.*
 ````
 
 ====
-
-## Try it
-
-Life Companion is live: **https://life-companion-web.vercel.app**. It's free, works on your phone (add it to your home screen), and has an optional evening reminder. Your data stays yours: the AI only reads your own check-ins, and deleting your account removes everything.
-
-I'd love feedback, especially on what would make you check in every day.
