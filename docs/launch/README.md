@@ -17,7 +17,8 @@ Posts for launching Life Companion publicly. They're written to be copied and po
 - [x] Link previews: `og-image.png` shows when the link is shared on X, Reddit or WhatsApp
 - [ ] Set your display name in Account, so screenshots say "Good evening, Musthaq"
 - [ ] Check sign-up, check-in, Ask and password reset on a phone
-- [ ] Log a few days of check-ins, then take screenshots on your phone: the dashboard (mood ribbon), an Ask answer, and the trends chart
+- [x] Screenshots of the dashboard (light and dark), mood ribbon and trends are in [screenshots/](screenshots/) (sample data, made with `python e2e/launch_screenshots.py`)
+- [ ] Optional: screenshot a real Ask answer on your phone (the local robot uses built-in answers, not the live AI)
 
 ## Tips
 
