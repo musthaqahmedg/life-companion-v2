@@ -30,6 +30,7 @@ export default defineConfig({
         // Cache the app itself (including its bundled fonts). Never cache API responses: journal data is private
         // and should always come fresh from the server.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['**/og-image.png'], // only for link previews, not needed offline
         navigateFallback: '/index.html',
       },
     }),

@@ -20,9 +20,10 @@ Hi all! I've been building **Life Companion**: a one-minute daily check-in (mood
 - An **Ask** box: type "does exercise help me the next day?" and an AI agent looks through *your* check-ins and answers with your actual numbers
 - An optional 8 PM email if you haven't checked in yet (one tap to turn off)
 - Installable on your home screen
+- Speak your check-in instead of typing, and dark mode that follows your phone
 - An MCP server, so you can connect Claude to your journal (read-only, revocable keys)
 
-**Privacy, since it's mood data:** the AI can only read the logged-in person's data, there are no ads or trackers, and "Delete my account" removes everything immediately. The privacy page is short and in plain English.
+**Privacy, since it's mood data:** the AI can only read the logged-in person's data, there are no ads or trackers, and "Delete my account" removes everything right away (encrypted backup copies are cleared within 14 days). The privacy page is short and in plain English.
 
 **What I'd love your take on:**
 

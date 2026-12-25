@@ -30,7 +30,7 @@ Privacy was the first design rule:
 
 • the AI only ever sees the logged-in person's data
 • no ads, no trackers
-• delete your account and everything goes, instantly
+• delete your account anytime (backup copies clear within 14 days)
 • plain-English privacy page
 
 ---
