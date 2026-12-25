@@ -5,3 +5,6 @@ node_modules/
 .venv/
 .vercel
 .pytest_cache/
+
+# end-to-end test output
+e2e/screenshots/
