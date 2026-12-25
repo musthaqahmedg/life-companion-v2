@@ -43,7 +43,9 @@ frontend/           React 19 + Vite (deployed as Vercel project life-companion-w
   src/voiceParse.js turns a spoken check-in into form values (tests: src/voiceParse.test.js, `npm test`)
   src/components/   Dashboard, CheckInForm, MoodRibbon, Trends, InsightPanel, AskPanel, ConnectClaude, History, WelcomeCard, UpdateBanner, VerifyBanner, VerifyEmailPage, AccountPanel, PrivacyPage, ForgotPasswordForm, ResetPasswordPage, VoiceCheckIn, TermsPage
   vite.config.js    vite-plugin-pwa: manifest + service worker (app shell only, never API responses)
-.github/workflows/ci.yml  GitHub Actions: backend pytest + frontend lint/build on every PR and push to main
+.github/workflows/ci.yml  GitHub Actions: backend pytest + frontend lint/build + e2e smoke test on every PR and push to main
+e2e/smoke_test.py   real-browser test at phone size: sign up, welcome, name, check-in, reload, Developer tools, delete
+backend/scripts/dev_server.py  local API with a throwaway in-memory DB (no Mongo, email or AI keys)
 .github/workflows/backup.yml  nightly encrypted DB backup (backend/scripts/backup_db.py), 14-day artifacts; guide: docs/backups.md
 ```
 
@@ -62,7 +64,12 @@ cd backend && uvicorn app.main:app --reload
 cd frontend && npm ci && npm run lint && npm test && npm run build
 ```
 
-Run the backend tests and the frontend build before pushing.
+```bash
+# end-to-end smoke test (starts its own API + website; needs Chrome or Playwright's Chromium)
+pip install playwright && python e2e/smoke_test.py   # screenshots in e2e/screenshots/
+```
+
+Run the backend tests and the frontend build before pushing; run the e2e test when you change screens or flows. If you rename a label or button it uses, update `e2e/smoke_test.py` too.
 
 ## Conventions and gotchas
 
@@ -108,7 +115,7 @@ Keep this short and update it when a phase moves.
 - Added 2026-12-07: password reset by email (Gmail SMTP), Life Companion's own email address. Tested live 2026-12-09: email arrives in the inbox.
 - Added 2026-12-09: opt-in daily reminder emails (Vercel Cron); voice check-in, dark mode. Both reminders and voice check-in tested live 2026-12-10.
 - Pre-launch hardening 2026-12-10: login attempt limit, CORS restricted to our web app, DB indexes, SECRET_KEY guard, Terms of use + crisis line. No runtime errors in the 7 days before.
-- 2026-12-12 developer review found 7 issues; fixed so far: (1) real AI via Groq, live 2026-12-14; (2) nightly encrypted backups 2026-12-15, secrets set and tested live 2026-12-17; (3) "new version available" banner 2026-12-19; (4) error alerts by email 2026-12-20; (5) first-visit welcome card 2026-12-20 (`WelcomeCard.jsx`, shown until the first check-in or "Hide this"), and Connect Claude moved into a collapsed "Developer tools" section below Account (it only suits technical users until MCP OAuth exists). Update banner tested live on a phone 2026-12-20. (7) email verification at sign-up 2026-12-22, tested live the same day; (6) private usage counts as a weekly email 2026-12-22 (first one Monday 2026-12-28). All 7 review items done. Display name in Account added 2026-12-25. Launch polish 2026-12-25: link-preview image and tags, README and launch drafts brought up to date (the dev.to draft's live link had been outside the paste area). No runtime errors in the 7 days before.
+- 2026-12-12 developer review found 7 issues; fixed so far: (1) real AI via Groq, live 2026-12-14; (2) nightly encrypted backups 2026-12-15, secrets set and tested live 2026-12-17; (3) "new version available" banner 2026-12-19; (4) error alerts by email 2026-12-20; (5) first-visit welcome card 2026-12-20 (`WelcomeCard.jsx`, shown until the first check-in or "Hide this"), and Connect Claude moved into a collapsed "Developer tools" section below Account (it only suits technical users until MCP OAuth exists). Update banner tested live on a phone 2026-12-20. (7) email verification at sign-up 2026-12-22, tested live the same day; (6) private usage counts as a weekly email 2026-12-22 (first one Monday 2026-12-28). All 7 review items done. Display name in Account added 2026-12-25. Launch polish 2026-12-25: link-preview image and tags, README and launch drafts brought up to date (the dev.to draft's live link had been outside the paste area). No runtime errors in the 7 days before. End-to-end smoke test added to CI 2026-12-25.
 - Launch plan: posts in `docs/launch/` are rewritten as launch posts with the live link (2026-12-09). Remaining: check on a phone, take screenshots, post. The owner doesn't want to pay for API credits (2026-12-09), so AI runs on Groq's free tier (added 2026-12-12).
 - Launch drafts (X thread, Reddit post, dev.to/Medium article) are in `docs/launch/`. The launch checklist (privacy policy, account deletion, daily AI limit, password reset) is complete. If the owner gets a domain later, switch email to a domain sender (e.g. Resend) for better deliverability.
 - Ideas not started: OAuth for MCP (so claude.ai and Claude Desktop connectors can use it), phase 5 automation beyond reminders (e.g. weekly summary email), phase 7 more testing, phase 8 production hardening.
