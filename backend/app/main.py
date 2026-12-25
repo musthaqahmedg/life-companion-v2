@@ -18,6 +18,7 @@ from app.auth import (
     verify_password,
 )
 from app.database import (
+    get_db,
     delete_entry,
     clear_failed_logins,
     count_failed_logins,
@@ -50,6 +51,7 @@ from app.models import (
     ResetPasswordRequest,
     User,
     VerifyEmailRequest,
+    DisplayName,
 )
 from app.password_reset import complete_reset, request_reset
 from app.reminders import run_reminders, unsubscribe, valid_timezone
@@ -180,9 +182,21 @@ async def me(email: str = Depends(current_user)):
     return {
         "email": email,
         "email_verified": is_verified(user),
+        "name": user.get("display_name") or "",
         "ai_usage": await usage_today(email),
         "reminders": reminders,
     }
+
+
+@app.put("/api/me/name")
+async def update_name(body: DisplayName, email: str = Depends(current_user)):
+    """What the dashboard greeting calls you. Optional; an empty name removes it."""
+    name = " ".join(body.name.split())  # trim and collapse spaces
+    if name:
+        await get_db().users.update_one({"email": email}, {"$set": {"display_name": name}})
+    else:
+        await get_db().users.update_one({"email": email}, {"$unset": {"display_name": ""}})
+    return {"name": name}
 
 
 @app.post("/api/me/resend-verification")

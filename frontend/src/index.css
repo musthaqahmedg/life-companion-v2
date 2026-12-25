@@ -459,3 +459,8 @@ a.brand { text-decoration: none; }
 }
 .verify-banner p { margin: 0; }
 .verify-banner .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+/* Account: "What should we call you?" */
+.name-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; max-width: 520px; }
+.name-form .field { flex: 1 1 240px; }
+.name-form .fine { flex-basis: 100%; margin: 0; }

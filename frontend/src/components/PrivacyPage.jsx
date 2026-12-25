@@ -25,6 +25,7 @@ export default function PrivacyPage() {
         <h2>What we store</h2>
         <ul>
           <li><strong>Your account:</strong> your email address and your password. The password is scrambled (hashed with bcrypt), so we can't read it.</li>
+          <li><strong>Your name</strong>, only if you add one in Account: what the app calls you in its greeting. You can change or remove it anytime.</li>
           <li><strong>Your check-ins:</strong> the date, mood, sleep, exercise and any notes you write.</li>
           <li><strong>Claude connection tokens</strong>, if you create any: only a scrambled version (SHA-256 hash), a name you choose and the last 4 characters.</li>
           <li><strong>AI usage:</strong> a count of how many AI answers you used each day, to apply the daily limit.</li>
@@ -34,7 +35,7 @@ export default function PrivacyPage() {
           <li><strong>Email confirmation:</strong> whether you've confirmed your email address and when, and the times of the last few confirmation emails we sent (to limit resends). Reminder emails only go to confirmed addresses.</li>
           <li><strong>Error reports:</strong> if the app hits an unexpected error, we email ourselves the type of error, the page or action it happened on and where in our code. Email addresses are removed, and it never includes your check-ins, notes or password. The record is deleted after 7 days.</li>
         </ul>
-        <p>We don't collect your name, phone number, location or payment details.</p>
+        <p>We don't ask for your phone number, location or payment details, and your name is optional.</p>
         <p>To see how the app is used, we count totals once a week, such as how many people checked in and how many signed up. These counts come from our own database and never name or identify anyone. We don't use tracking scripts, advertising or analytics cookies.</p>
 
         <h2>Why we store it</h2>
