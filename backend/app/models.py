@@ -59,3 +59,7 @@ class ReminderSettings(BaseModel):
 
 class VerifyEmailRequest(BaseModel):
     token: str = Field(..., min_length=20, max_length=500)
+
+
+class DisplayName(BaseModel):
+    name: str = Field("", max_length=40)  # empty clears it

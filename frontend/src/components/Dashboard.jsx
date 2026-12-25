@@ -30,7 +30,13 @@ export default function Dashboard({ onLogout }) {
   const [date, setDate] = useState(localISODate())
   const [devOpen, setDevOpen] = useState(false)
 
-  const name = (api.email() || '').split('@')[0]
+  // The name the person chose in Account; otherwise their email's first part, without any "+tag".
+  const [chosenName, setChosenName] = useState('')
+  const name = chosenName || (api.email() || '').split('@')[0].split('+')[0]
+
+  useEffect(() => {
+    api.me().then((me) => setChosenName(me.name || '')).catch(() => {})
+  }, [])
 
   const load = useCallback(async () => {
     try {
@@ -118,7 +124,7 @@ export default function Dashboard({ onLogout }) {
           {!loading && <History entries={entries} onEdit={edit} onDelete={remove} />}
         </section>
 
-        <AccountPanel onDeleted={onLogout} />
+        <AccountPanel onDeleted={onLogout} name={chosenName} onNameSaved={setChosenName} />
 
         {/* Connecting Claude needs a personal token, so it only suits technical users for now.
             Kept out of the way, and only loaded when opened. */}

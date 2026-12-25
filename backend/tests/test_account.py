@@ -118,3 +118,22 @@ def test_ask_respects_the_daily_limit(client, monkeypatch):
     second = client.post("/api/ask", headers=h, json={"question": "How did I sleep?"}).json()
     assert first["source"] == "claude"
     assert second["source"] == "built-in" and second["limit_reached"] is True and second["answer"]
+
+
+def test_display_name_set_trimmed_cleared_and_private_to_the_user():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    client = TestClient(app)
+
+    def auth(email):
+        r = client.post("/api/auth/signup", json={"email": email, "password": "Password1"})
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+    a, b = auth("name-a@example.com"), auth("name-b@example.com")
+    assert client.get("/api/me", headers=a).json()["name"] == ""
+    assert client.put("/api/me/name", headers=a, json={"name": "  Musthaq   Ahmed "}).json() == {"name": "Musthaq Ahmed"}
+    assert client.get("/api/me", headers=a).json()["name"] == "Musthaq Ahmed"
+    assert client.get("/api/me", headers=b).json()["name"] == ""  # only your own account changes
+    assert client.put("/api/me/name", headers=a, json={"name": "x" * 41}).status_code == 422
+    client.put("/api/me/name", headers=a, json={"name": ""})
+    assert client.get("/api/me", headers=a).json()["name"] == ""

@@ -6,7 +6,9 @@ const REMINDER_TIME = new Date(Date.UTC(2026, 0, 1, 14, 30)).toLocaleTimeString(
 const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
 // Account details, today's AI usage, daily reminders, and permanent account deletion.
-export default function AccountPanel({ onDeleted }) {
+export default function AccountPanel({ onDeleted, name = '', onNameSaved = () => {} }) {
+  const [nameDraft, setNameDraft] = useState(null) // null = not editing, shows the saved name
+  const [nameMsg, setNameMsg] = useState('')
   const [usage, setUsage] = useState(null)
   const [reminders, setReminders] = useState(null)
   const [reminderMsg, setReminderMsg] = useState('')
@@ -34,6 +36,19 @@ export default function AccountPanel({ onDeleted }) {
     }
   }
 
+  async function saveName(e) {
+    e.preventDefault()
+    setNameMsg('')
+    try {
+      const res = await api.setName(nameDraft ?? name)
+      onNameSaved(res.name)
+      setNameDraft(null)
+      setNameMsg(res.name ? 'Saved.' : 'Name removed.')
+    } catch (err) {
+      setNameMsg(err.message)
+    }
+  }
+
   async function remove(e) {
     e.preventDefault()
     setBusy(true)
@@ -54,6 +69,16 @@ export default function AccountPanel({ onDeleted }) {
         <div><dt>Signed in as</dt><dd>{api.email()}</dd></div>
         {usage && <div><dt>AI answers today</dt><dd>{usage.used} of {usage.limit}</dd></div>}
       </dl>
+
+      <form className="name-form" onSubmit={saveName}>
+        <label className="field">
+          <span>What should we call you?</span>
+          <input type="text" maxLength={40} autoComplete="given-name" placeholder="Your first name"
+            value={nameDraft ?? name} onChange={(e) => setNameDraft(e.target.value)} />
+        </label>
+        <button type="submit" className="secondary small" disabled={nameDraft === null || nameDraft === name}>Save</button>
+        {nameMsg && <p className="fine" role="status">{nameMsg}</p>}
+      </form>
 
       {reminders && (
         <div className="reminder-row">
