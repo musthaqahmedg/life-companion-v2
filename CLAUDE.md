@@ -11,7 +11,7 @@ A personal wellbeing journal. Users log one daily check-in (mood 1–10, sleep h
 - Explain in plain language with short examples; avoid unexplained jargon.
 - **Give one step per message** when the owner has to click or type something (one link, one action, then wait for "done"). Give exact links and button names; several steps at once confuses them.
 - Each session starts with no memory of earlier chats. This file, the README and the git history are the shared memory, so keep them current.
-- Branch, commit and open PRs as the session instructions say; the owner reviews and merges PRs themselves.
+- Branch, commit and open PRs as the session instructions say. Since 2026-12-25 the owner may say "merge it" (or similar) for a PR: then Claude merges it once all checks are green. Without that yes, the owner merges PRs themselves. Merging deploys to real users.
 
 ## Company and email rule
 
