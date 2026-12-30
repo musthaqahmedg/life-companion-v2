@@ -103,6 +103,7 @@ export default function AuthScreen({ onAuthed }) {
           {!isLogin && <><a href="/terms">Terms of use</a> and </>}
           <a href="/privacy">Privacy policy</a>
           {isLogin && <> · <a href="/terms">Terms of use</a></>}
+          {' · '}<a href="/beta">Android beta</a>
         </p>
       </section>
       )}

@@ -464,3 +464,9 @@ a.brand { text-decoration: none; }
 .name-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; max-width: 520px; }
 .name-form .field { flex: 1 1 240px; }
 .name-form .fine { flex-basis: 100%; margin: 0; }
+
+/* Android beta page */
+.beta-steps { padding-left: 1.4em; }
+.beta-steps li { margin-bottom: 16px; }
+.beta-steps li::marker { font-weight: 700; color: var(--pine); }
+.beta-steps a.primary { display: table; margin-top: 8px; text-decoration: none; }

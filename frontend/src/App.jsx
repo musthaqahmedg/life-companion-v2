@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, setSessionExpiredHandler } from './api'
 import AuthScreen from './components/AuthScreen'
+import BetaPage from './components/BetaPage'
 import Dashboard from './components/Dashboard'
 import PrivacyPage from './components/PrivacyPage'
 import ResetPasswordPage from './components/ResetPasswordPage'
@@ -20,6 +21,7 @@ function Screen() {
     setLoggedIn(false)
   }
 
+  if (window.location.pathname === '/beta') return <BetaPage />
   if (window.location.pathname === '/privacy') return <PrivacyPage />
   if (window.location.pathname === '/reset-password') return <ResetPasswordPage />
   if (window.location.pathname === '/terms') return <TermsPage />
