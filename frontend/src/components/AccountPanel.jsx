@@ -24,6 +24,8 @@ export default function AccountPanel({ onDeleted, name = '', onNameSaved = () =>
   const [usage, setUsage] = useState(null)
   const [reminders, setReminders] = useState(null)
   const [reminderMsg, setReminderMsg] = useState('')
+  const [weekly, setWeekly] = useState(null)
+  const [weeklyMsg, setWeeklyMsg] = useState('')
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -34,6 +36,7 @@ export default function AccountPanel({ onDeleted, name = '', onNameSaved = () =>
     api.me().then((me) => {
       setUsage(me.ai_usage)
       setReminders(me.reminders)
+      setWeekly(Boolean(me.weekly_summary))
     }).catch(() => {})
   }, [])
 
@@ -46,6 +49,18 @@ export default function AccountPanel({ onDeleted, name = '', onNameSaved = () =>
       setReminderMsg(enabled ? 'Reminders on.' : 'Reminders off.')
     } catch (err) {
       setReminderMsg(err.message)
+    }
+  }
+
+  async function toggleWeekly(e) {
+    const enabled = e.target.checked
+    setWeeklyMsg('')
+    try {
+      const res = await api.setWeeklySummary(enabled)
+      setWeekly(res.weekly_summary)
+      setWeeklyMsg(enabled ? 'Weekly summary on. It arrives on Mondays.' : 'Weekly summary off.')
+    } catch (err) {
+      setWeeklyMsg(err.message)
     }
   }
 
@@ -113,6 +128,16 @@ export default function AccountPanel({ onDeleted, name = '', onNameSaved = () =>
             <span>Email me a reminder around {REMINDER_TIME} if I haven't checked in that day</span>
           </label>
           {reminderMsg && <p className="fine" role="status">{reminderMsg}</p>}
+        </div>
+      )}
+
+      {weekly !== null && (
+        <div className="reminder-row">
+          <label className="switch">
+            <input type="checkbox" checked={weekly} onChange={toggleWeekly} />
+            <span>Email me a short summary of my week every Monday</span>
+          </label>
+          {weeklyMsg && <p className="fine" role="status">{weeklyMsg}</p>}
         </div>
       )}
 

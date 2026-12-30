@@ -17,6 +17,7 @@ from app.auth import (
     hash_password,
     verify_password,
 )
+from app.weekly_summary import send_weekly_summaries, set_weekly_summary, unsubscribe as weekly_unsubscribe
 from app.database import (
     get_db,
     all_entries,
@@ -53,6 +54,7 @@ from app.models import (
     User,
     VerifyEmailRequest,
     DisplayName,
+    WeeklySummarySettings,
 )
 from app.password_reset import complete_reset, request_reset
 from app.reminders import run_reminders, unsubscribe, valid_timezone
@@ -186,6 +188,7 @@ async def me(email: str = Depends(current_user)):
         "name": user.get("display_name") or "",
         "ai_usage": await usage_today(email),
         "reminders": reminders,
+        "weekly_summary": bool(user.get("weekly_summary")),
     }
 
 
@@ -205,6 +208,7 @@ async def export_my_data(email: str = Depends(current_user)):
             "email_verified": is_verified(user),
             "created_at": created,
             "reminders": {"enabled": bool(reminders.get("enabled")), "timezone": reminders.get("timezone")},
+            "weekly_summary": bool(user.get("weekly_summary")),
         },
         "entries": entries,
         "entry_count": len(entries),
@@ -242,6 +246,12 @@ async def update_reminders(body: ReminderSettings, email: str = Depends(current_
     return {"reminders": {"enabled": body.enabled, "timezone": body.timezone}}
 
 
+@app.put("/api/me/weekly-summary")
+async def update_weekly_summary(body: WeeklySummarySettings, email: str = Depends(current_user)):
+    await set_weekly_summary(email, body.enabled)
+    return {"weekly_summary": body.enabled}
+
+
 @app.get("/api/cron/reminders", include_in_schema=False)
 async def cron_reminders(request: Request):
     """Called once a day by Vercel Cron, which sends `Authorization: Bearer $CRON_SECRET`."""
@@ -254,6 +264,11 @@ async def cron_reminders(request: Request):
     except Exception as exc:
         print(f"Weekly report not sent: {exc!r}")
         counts["weekly_report"] = "failed"
+    try:  # Mondays: users' own weekly summaries (app/weekly_summary.py); never blocks reminders
+        counts["weekly_summaries"] = await send_weekly_summaries()
+    except Exception as exc:
+        print(f"Weekly summaries not sent: {exc!r}")
+        counts["weekly_summaries"] = "failed"
     return counts
 
 
@@ -262,6 +277,21 @@ async def reminders_unsubscribe(token: str = ""):
     ok = await unsubscribe(token)
     message = ("Daily reminders are off. You can turn them back on in Account in the app."
                if ok else "This link isn't valid anymore. You can turn reminders off in Account in the app.")
+    return HTMLResponse(
+        "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
+        "<title>Life Companion</title><body style='font-family:system-ui,sans-serif;max-width:480px;"
+        "margin:15vh auto;padding:0 20px;color:#1d2b2a'>"
+        f"<h1 style='font-size:1.4rem'>Life Companion</h1><p>{message}</p>"
+        "<p><a href='https://life-companion-web.vercel.app' style='color:#2f6f62'>Open the app</a></p></body>",
+        status_code=200 if ok else 400,
+    )
+
+
+@app.get("/api/weekly/unsubscribe", response_class=HTMLResponse, include_in_schema=False)
+async def weekly_summary_unsubscribe(token: str = ""):
+    ok = await weekly_unsubscribe(token)
+    message = ("The weekly summary is off. You can turn it back on in Account in the app."
+               if ok else "This link isn't valid anymore. You can turn the weekly summary off in Account in the app.")
     return HTMLResponse(
         "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
         "<title>Life Companion</title><body style='font-family:system-ui,sans-serif;max-width:480px;"

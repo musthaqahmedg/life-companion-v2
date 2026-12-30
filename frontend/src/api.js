@@ -105,6 +105,7 @@ export const api = {
   setName: (name) => authed('/api/me/name', { method: 'PUT', body: { name } }),
   resendVerification: () => authed('/api/me/resend-verification', { method: 'POST' }),
   setReminders: (enabled, timezone) => authed('/api/me/reminders', { method: 'PUT', body: { enabled, timezone } }),
+  setWeeklySummary: (enabled) => authed('/api/me/weekly-summary', { method: 'PUT', body: { enabled } }),
   async deleteAccount(password) {
     await authed('/api/me', { method: 'DELETE', body: { password } })
     store.clear()
