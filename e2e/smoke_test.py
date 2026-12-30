@@ -101,6 +101,11 @@ def run():
         expect(page.get_by_role("heading", name="Connect Claude")).to_be_visible()
         print("  ✓ name kept after reload, Developer tools opens")
 
+        weekly = page.get_by_label("Email me a short summary of my week every Monday")
+        weekly.click()  # the switch updates once the server has saved it
+        expect(page.locator(".account")).to_contain_text("Weekly summary on.")
+        expect(weekly).to_be_checked()
+
         with page.expect_download() as dl:
             page.get_by_role("button", name="Check-ins (spreadsheet)").click()
         csv = open(dl.value.path(), encoding="utf-8").read()
@@ -110,6 +115,7 @@ def run():
             page.get_by_role("button", name="All my data (JSON)").click()
         data = json.load(open(dl.value.path(), encoding="utf-8"))
         assert data["account"]["name"] == "Musthaq" and data["entry_count"] == 1, data
+        assert data["account"]["weekly_summary"] is True, data
         expect(page.locator(".export-row")).to_contain_text("Downloaded 1 check-in.")
         shot(page, "data-downloaded")
 

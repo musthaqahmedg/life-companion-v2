@@ -57,8 +57,9 @@ export default function PrivacyPage() {
 
         <h2>Emails</h2>
         <p>
-          We only email you when you ask to reset your password, or once a day if you turn on check-in
-          reminders (off unless you choose it; every reminder has a one-click link to turn them off). These emails are sent from
+          We only email you when you ask to reset your password, to confirm your email, once a day if you turn on check-in
+          reminders, and on Mondays if you turn on the weekly summary of your check-ins. Reminders and summaries are off
+          unless you choose them, and every one has a one-click link to turn it off. These emails are sent from
           {' '}<strong>{CONTACT}</strong> through <strong>Gmail</strong> (Google), so Google handles the message on the way to you.
           We don't send newsletters or marketing.
         </p>
