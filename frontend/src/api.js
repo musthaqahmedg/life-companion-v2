@@ -101,6 +101,7 @@ export const api = {
   createMcpToken: (name) => authed('/api/mcp/tokens', { method: 'POST', body: { name } }),
   revokeMcpToken: (id) => authed(`/api/mcp/tokens/${id}`, { method: 'DELETE' }),
   me: () => authed('/api/me'),
+  exportData: () => authed('/api/me/export'),
   setName: (name) => authed('/api/me/name', { method: 'PUT', body: { name } }),
   resendVerification: () => authed('/api/me/resend-verification', { method: 'POST' }),
   setReminders: (enabled, timezone) => authed('/api/me/reminders', { method: 'PUT', body: { enabled, timezone } }),

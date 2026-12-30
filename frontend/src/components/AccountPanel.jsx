@@ -1,9 +1,21 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { entriesToCsv } from '../exportCsv'
 
 // The daily reminder job runs at 14:30 UTC (backend/vercel.json). Show that in the person's own time.
 const REMINDER_TIME = new Date(Date.UTC(2026, 0, 1, 14, 30)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+
+// Save a file from the browser, e.g. the data export.
+function saveFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = Object.assign(document.createElement('a'), { href: url, download: name })
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 
 // Account details, today's AI usage, daily reminders, and permanent account deletion.
 export default function AccountPanel({ onDeleted, name = '', onNameSaved = () => {} }) {
@@ -16,6 +28,7 @@ export default function AccountPanel({ onDeleted, name = '', onNameSaved = () =>
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [exportMsg, setExportMsg] = useState('')
 
   useEffect(() => {
     api.me().then((me) => {
@@ -46,6 +59,19 @@ export default function AccountPanel({ onDeleted, name = '', onNameSaved = () =>
       setNameMsg(res.name ? 'Saved.' : 'Name removed.')
     } catch (err) {
       setNameMsg(err.message)
+    }
+  }
+
+  async function download(kind) {
+    setExportMsg('')
+    try {
+      const data = await api.exportData()
+      const day = new Date().toISOString().slice(0, 10)
+      if (kind === 'csv') saveFile(`life-companion-checkins-${day}.csv`, entriesToCsv(data.entries), 'text/csv')
+      else saveFile(`life-companion-data-${day}.json`, JSON.stringify(data, null, 2), 'application/json')
+      setExportMsg(`Downloaded ${data.entry_count} check-in${data.entry_count === 1 ? '' : 's'}.`)
+    } catch (err) {
+      setExportMsg(err.message)
     }
   }
 
@@ -89,6 +115,15 @@ export default function AccountPanel({ onDeleted, name = '', onNameSaved = () =>
           {reminderMsg && <p className="fine" role="status">{reminderMsg}</p>}
         </div>
       )}
+
+      <div className="export-row">
+        <p className="fine">Download a copy of everything you've written here.</p>
+        <div className="row">
+          <button type="button" className="secondary small" onClick={() => download('csv')}>Check-ins (spreadsheet)</button>
+          <button type="button" className="secondary small" onClick={() => download('json')}>All my data (JSON)</button>
+        </div>
+        {exportMsg && <p className="fine" role="status">{exportMsg}</p>}
+      </div>
 
       {!open ? (
         <button type="button" className="link danger" onClick={() => setOpen(true)}>Delete my account</button>
