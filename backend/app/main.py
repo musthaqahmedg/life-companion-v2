@@ -19,6 +19,7 @@ from app.auth import (
 )
 from app.database import (
     get_db,
+    all_entries,
     delete_entry,
     clear_failed_logins,
     count_failed_logins,
@@ -185,6 +186,28 @@ async def me(email: str = Depends(current_user)):
         "name": user.get("display_name") or "",
         "ai_usage": await usage_today(email),
         "reminders": reminders,
+    }
+
+
+@app.get("/api/me/export")
+async def export_my_data(email: str = Depends(current_user)):
+    """Everything we store that the user wrote or chose, as JSON. Never passwords or token hashes."""
+    user = await get_user_by_email(email) or {}
+    created = user["_id"].generation_time.isoformat() if hasattr(user.get("_id"), "generation_time") else None
+    reminders = user.get("reminders") or {"enabled": False, "timezone": None}
+    entries = await all_entries(email)
+    return {
+        "app": "Life Companion",
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "account": {
+            "email": email,
+            "name": user.get("display_name") or "",
+            "email_verified": is_verified(user),
+            "created_at": created,
+            "reminders": {"enabled": bool(reminders.get("enabled")), "timezone": reminders.get("timezone")},
+        },
+        "entries": entries,
+        "entry_count": len(entries),
     }
 
 

@@ -470,3 +470,7 @@ a.brand { text-decoration: none; }
 .beta-steps li { margin-bottom: 16px; }
 .beta-steps li::marker { font-weight: 700; color: var(--pine); }
 .beta-steps a.primary { display: table; margin-top: 8px; text-decoration: none; }
+
+/* Download my data */
+.export-row { display: grid; gap: 8px; margin: 8px 0 16px; }
+.export-row .row { display: flex; gap: 10px; flex-wrap: wrap; }

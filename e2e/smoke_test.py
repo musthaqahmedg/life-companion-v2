@@ -9,6 +9,7 @@ Run from the repo root (needs Chrome or Playwright's Chromium):
     pip install -r backend/requirements-dev.txt playwright && (cd frontend && npm ci)
     python e2e/smoke_test.py            # screenshots go to e2e/screenshots/
 """
+import json
 import os
 import secrets
 import shutil
@@ -64,7 +65,7 @@ def run():
     chrome = os.getenv("CHROME_PATH") or shutil.which("google-chrome")
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
-        page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, accept_downloads=True)
         page.goto(WEB)
 
         page.get_by_role("tab", name="Create account").click()
@@ -99,6 +100,18 @@ def run():
         dev.locator("summary").click()
         expect(page.get_by_role("heading", name="Connect Claude")).to_be_visible()
         print("  ✓ name kept after reload, Developer tools opens")
+
+        with page.expect_download() as dl:
+            page.get_by_role("button", name="Check-ins (spreadsheet)").click()
+        csv = open(dl.value.path(), encoding="utf-8").read()
+        assert csv.startswith("date,mood_score,sleep_hours,exercise_minutes,notes"), csv
+        assert '"7","7","30"' in csv, csv
+        with page.expect_download() as dl:
+            page.get_by_role("button", name="All my data (JSON)").click()
+        data = json.load(open(dl.value.path(), encoding="utf-8"))
+        assert data["account"]["name"] == "Musthaq" and data["entry_count"] == 1, data
+        expect(page.locator(".export-row")).to_contain_text("Downloaded 1 check-in.")
+        shot(page, "data-downloaded")
 
         page.get_by_role("button", name="Delete my account").click()
         page.get_by_label("Type your password to confirm").fill(password)

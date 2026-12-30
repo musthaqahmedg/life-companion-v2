@@ -99,6 +99,7 @@ export default function PrivacyPage() {
         <h2>Your choices</h2>
         <ul>
           <li><strong>See and fix your data:</strong> everything you've entered is shown in the app, and you can edit any check-in.</li>
+          <li><strong>Download your data:</strong> in Account, download your check-ins as a spreadsheet (CSV), or everything we store about you as a JSON file.</li>
           <li><strong>Delete a check-in:</strong> use Delete next to it.</li>
           <li><strong>Delete your account:</strong> go to Account → Delete my account. This removes your account, all check-ins, connection tokens, AI usage records, reset links and failed-login records right away. Copies remain only in our encrypted backups, which are deleted automatically within 14 days.</li>
           <li><strong>Anything else:</strong> email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</li>

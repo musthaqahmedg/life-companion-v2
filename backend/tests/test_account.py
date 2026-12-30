@@ -137,3 +137,31 @@ def test_display_name_set_trimmed_cleared_and_private_to_the_user():
     assert client.put("/api/me/name", headers=a, json={"name": "x" * 41}).status_code == 422
     client.put("/api/me/name", headers=a, json={"name": ""})
     assert client.get("/api/me", headers=a).json()["name"] == ""
+
+
+# ---------- download my data ----------
+
+def test_export_needs_login(client):
+    assert client.get("/api/me/export").status_code == 401
+
+
+def test_export_has_only_my_data_and_no_secrets(client):
+    alice = signup(client, "alice@example.com")
+    bob = signup(client, "bob@example.com")
+    client.put("/api/me/name", headers=alice, json={"name": "Alice"})
+    checkin(client, alice, "2026-12-02", mood=8)
+    checkin(client, alice, "2026-12-01", mood=6)
+    checkin(client, bob, "2026-12-01", mood=3)
+
+    r = client.get("/api/me/export", headers=alice)
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["account"]["email"] == "alice@example.com"
+    assert data["account"]["name"] == "Alice"
+    assert data["entry_count"] == 2
+    assert [e["date"] for e in data["entries"]] == ["2026-12-01", "2026-12-02"]  # oldest first
+    assert [e["mood_score"] for e in data["entries"]] == [6, 8]
+    text = r.text
+    assert "bob@example.com" not in text
+    for secret in ("password", "user_email", "_id", "token"):
+        assert secret not in text

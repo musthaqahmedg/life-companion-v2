@@ -61,6 +61,12 @@ async def list_entries(user_email: str, limit: int = 60) -> list[dict]:
     return [_clean(e) for e in await cursor.to_list(length=limit)]
 
 
+async def all_entries(user_email: str) -> list[dict]:
+    """Every check-in for one user, oldest first (for "Download my data")."""
+    cursor = get_db().entries.find({"user_email": user_email}, {"_id": 0, "user_email": 0}).sort("date", 1)
+    return await cursor.to_list(length=None)
+
+
 async def delete_entry(user_email: str, date: str) -> bool:
     result = await get_db().entries.delete_one({"user_email": user_email, "date": date})
     return result.deleted_count == 1
