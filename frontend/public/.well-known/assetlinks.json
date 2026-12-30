@@ -1,10 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.maginfosystems.lifecompanion",
       "sha256_cert_fingerprints": [
+        "F3:0D:13:49:DD:30:22:91:AE:C2:6E:0B:0F:99:D4:A0:ED:A5:63:19:9C:5D:A0:6F:C9:44:6E:4A:A5:DC:F4:3A",
         "E9:83:D6:76:6F:1E:C3:67:5A:CE:95:42:68:0A:72:09:50:A7:99:2C:71:72:A0:DB:C8:72:A9:12:57:EE:14:D6"
       ]
     }
