@@ -1,7 +1,7 @@
 // Plain-language privacy policy. Keep it in sync with what the app actually does:
 // if you add a new kind of stored data or a new outside service, update this page.
 
-const UPDATED = '15 December 2026'
+const UPDATED = '30 December 2026'
 // Life Companion's own address (the parent company uses maginfosystems@gmail.com).
 const CONTACT = 'lifecompanion.maginfosystems@gmail.com'
 
@@ -68,6 +68,13 @@ export default function PrivacyPage() {
           If you tap <strong>Say it instead</strong>, your browser's own speech-to-text turns your words into text.
           Depending on the browser, the audio may be processed by its maker (in Chrome, by Google). Life Companion
           never receives or stores audio, only the text, which goes into your notes so you can edit it before saving.
+        </p>
+
+        <h2>Android beta</h2>
+        <p>
+          If you join the Android beta, you join our <strong>Google Group</strong> and install the app through
+          {' '}<strong>Google Play</strong>, so Google handles that under its own terms. As the group's owner we can see
+          the email address you join with. We use it only to run the beta, and you can leave the group at any time.
         </p>
 
         <h2>Where it's kept</h2>
